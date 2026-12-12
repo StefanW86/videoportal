@@ -79,9 +79,9 @@
     "REQ-22"
    ],
    "model": "sonnet",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "ba5e083",
+   "notes": "Low: tests/integration/nginx.test.ts:107-110 Traversal-Fall mit gültiger Endung (/media/x/..%2F..%2Fsecret.mp4) fehlt. web-Mounts jetzt /srv/kurse, /srv/cache; error_page 400 =404."
   },
   {
    "id": "T06",
