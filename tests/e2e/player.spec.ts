@@ -176,7 +176,8 @@ test.describe('ipad-hoch', () => {
     await expect(page.locator('[data-slot="alert"]')).toContainText('ac3');
     await expect(video(page)).toHaveCount(0);
 
-    await page.goto('/video/unbekannt');
+    const response = await page.goto('/video/unbekannt');
+    expect(response?.status()).toBe(404);
     await expect(page.getByRole('heading', { name: 'Video nicht gefunden' })).toBeVisible();
     await expect(video(page)).toHaveCount(0);
   });

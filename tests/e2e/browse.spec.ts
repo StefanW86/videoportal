@@ -105,7 +105,8 @@ test('Neu einlesen: Button während des Laufs deaktiviert, danach Zeitstempel', 
 
 test('Unbekannter Kurs: 404-Seite mit Link zur Startseite', async ({ page }) => {
   test.skip(!onDevice('ipad-hoch'));
-  await page.goto('/kurs/unbekannt');
+  const response = await page.goto('/kurs/unbekannt');
+  expect(response?.status()).toBe(404);
   await page.getByRole('link', { name: 'Zur Startseite' }).tap();
   await expect(page).toHaveURL('/');
 });
