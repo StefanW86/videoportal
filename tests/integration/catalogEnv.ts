@@ -1,9 +1,10 @@
-// Muss vor jedem Import aus lib/ geladen werden: lib/paths.ts liest DATA_DIR beim Import.
+// Muss vor jedem Import aus lib/ geladen werden: lib/paths.ts liest DATA_DIR und KURSE_DIR beim Import.
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 process.env.DATA_DIR = mkdtempSync(path.join(tmpdir(), 'videoportal-data-'));
+process.env.KURSE_DIR = mkdtempSync(path.join(tmpdir(), 'videoportal-kurse-'));
 
 const FIXTURES = path.resolve('tests/fixtures/kurse');
 
