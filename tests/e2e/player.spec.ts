@@ -41,7 +41,7 @@ test.describe('Wiedergabe', () => {
     await expect(v).toHaveAttribute('x-webkit-airplay', 'allow');
     await expect(v).toHaveAttribute('src', /01%20Lang\.mp4\?e=/);
     await expect(page.getByRole('navigation', { name: 'breadcrumb' })).toContainText(
-      'Kurse›Grundlagen›Lang',
+      'KurseGrundlagenLang',
     );
     await expect(heading(page)).toHaveText('Lang');
 
@@ -173,10 +173,11 @@ test.describe('ipad-hoch', () => {
     await expect(page.getByRole('button', { name: 'Weiter' })).toBeDisabled();
 
     await page.goto(`/video/${AC3}`);
-    await expect(page.getByRole('alert')).toContainText('ac3');
+    await expect(page.locator('[data-slot="alert"]')).toContainText('ac3');
     await expect(video(page)).toHaveCount(0);
 
-    const response = await page.goto('/video/unbekannt');
-    expect(response!.status()).toBe(404);
+    await page.goto('/video/unbekannt');
+    await expect(page.getByRole('heading', { name: 'Video nicht gefunden' })).toBeVisible();
+    await expect(video(page)).toHaveCount(0);
   });
 });

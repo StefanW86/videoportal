@@ -1,5 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { getDb } from '../db';
+import { nextPlayableAfter } from './next';
 
 export type VideoItem = {
   id: string;
@@ -107,6 +108,5 @@ export function getVideo(id: string, db: DatabaseSync = getDb()): VideoItem | nu
 export function nextPlayable(videoId: string, db: DatabaseSync = getDb()): VideoItem | null {
   const video = getVideo(videoId, db);
   if (!video) return null;
-  const list = courseVideos(video.courseId, db);
-  return list.slice(list.findIndex((v) => v.id === videoId) + 1).find((v) => v.playable) ?? null;
+  return nextPlayableAfter(courseVideos(video.courseId, db), videoId);
 }

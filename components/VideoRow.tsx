@@ -22,10 +22,23 @@ function Status({ video }: { video: VideoItem }) {
   return null;
 }
 
-export function VideoRow({ video, thumbSrc }: { video: VideoItem; thumbSrc: string | null }) {
+type VideoRowProps = {
+  video: VideoItem;
+  thumbSrc: string | null;
+  /** Kleineres Vorschaubild, für den Kursinhalt neben dem Player. */
+  compact?: boolean;
+  current?: boolean;
+  /** Ersetzt die Navigation durch den Link. */
+  onSelect?: () => void;
+};
+
+export function VideoRow({ video, thumbSrc, compact, current, onSelect }: VideoRowProps) {
   const content = (
     <>
-      <Thumb src={thumbSrc} className="w-24 shrink-0 rounded-md sm:w-[120px]" />
+      <Thumb
+        src={thumbSrc}
+        className={cn('shrink-0 rounded-md', compact ? 'w-16' : 'w-24 sm:w-[120px]')}
+      />
       <div className="min-w-0 flex-1 space-y-1">
         <p className="font-medium">
           {video.nr !== null && <span className="mr-2 text-muted-foreground">{video.nr}</span>}
@@ -51,7 +64,15 @@ export function VideoRow({ video, thumbSrc }: { video: VideoItem; thumbSrc: stri
     <Link
       data-slot="video-row"
       href={`/video/${video.id}`}
-      className={cn(rowClass, 'transition-colors hover:bg-accent')}
+      aria-current={current || undefined}
+      onClick={
+        onSelect &&
+        ((e) => {
+          e.preventDefault();
+          onSelect();
+        })
+      }
+      className={cn(rowClass, 'transition-colors hover:bg-accent', current && 'bg-accent')}
     >
       {content}
     </Link>

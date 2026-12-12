@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Toaster } from '@/components/ui/sonner';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -10,6 +11,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="de" className="h-full antialiased">
       <body className="min-h-full">
         <div className="mx-auto w-full max-w-[1200px] px-4">{children}</div>
+        <Toaster />
       </body>
     </html>
   );
