@@ -3,20 +3,16 @@ map $http_x_forwarded_proto $forwarded_proto {
     '' $scheme;
 }
 
-# Nur Anfragen aus dem Docker-Netz (cloudflared) dürfen die Client-IP per CF-Connecting-IP angeben;
-# von anderswo (LAN) ist der Header gefälscht, dort zählt die echte Adresse.
-geo $remote_addr $from_tunnel {
-    default 0;
-    ${TRUSTED_PROXY_CIDR} 1;
-}
-
-map "$from_tunnel:$http_cf_connecting_ip" $client_ip {
-    "~^1:(?<cf>[^,\s]+)" $cf;
+# Port 80 ist nur im Compose-Netz erreichbar (cloudflared → http://web:80) und übernimmt
+# CF-Connecting-IP; Port 8080 ist der veröffentlichte LAN-Eingang, Client-Header zählen dort nicht.
+map "$server_port:$http_cf_connecting_ip" $client_ip {
+    "~^80:(?<cf>[^,\s]+)" $cf;
     default $remote_addr;
 }
 
 server {
     listen 80;
+    listen 8080;
 
     location / {
         proxy_pass http://app:3000;

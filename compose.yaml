@@ -28,10 +28,8 @@ services:
     restart: unless-stopped
     environment:
       MEDIA_SECRET: ${MEDIA_SECRET:-}
-      # Docker-Netz von cloudflared; Standard-Bereich der Docker-Bridges.
-      TRUSTED_PROXY_CIDR: ${TRUSTED_PROXY_CIDR:-172.16.0.0/12}
     ports:
-      - ${HOST_PORT:-8098}:80
+      - ${HOST_PORT:-8098}:8080
     volumes:
       - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
       - ${KURSE_HOST_DIR:-./kurse}:/kurse:ro
