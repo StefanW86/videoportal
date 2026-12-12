@@ -40,7 +40,7 @@ test('03 Ton AC3.mp4 hat Ton ac3', () => {
     '-show_entries',
     'stream=codec_name',
     '-of',
-    'csv=p=0',
+    'default=nw=1:nk=1',
     path.join(ROOT, '01 Grundlagen/02 Vertiefung/03 Ton AC3.mp4'),
   ])
     .toString()

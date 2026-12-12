@@ -1,0 +1,10 @@
+node_modules
+.next
+.git
+kurse
+data
+tests
+docs
+test-results
+playwright-report
+.env*
