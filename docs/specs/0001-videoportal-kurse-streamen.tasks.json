@@ -63,9 +63,9 @@
     "REQ-06"
    ],
    "model": "opus",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "03b8269",
+   "notes": "Review ohne Befunde. Scan-Tests: Temp-DB je Datei."
   },
   {
    "id": "T05",
