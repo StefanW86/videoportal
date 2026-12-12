@@ -21,7 +21,7 @@ test('Startseite: Karten in Reihenfolge, kein seitliches Scrollen, Tap auf Bild 
 
   await cards.first().locator('[data-slot="thumb"]').tap();
   await expect(page).toHaveURL(/\/kurs\/[^/]+$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Grundlagen' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Grundlagen' })).toBeVisible();
 });
 
 test('iPhone: Kursraster einspaltig, Menü startet Einlesen', async ({ page }) => {

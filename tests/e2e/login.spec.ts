@@ -41,7 +41,10 @@ test('Anmelden mit falschem und richtigem Passwort, dann Abmelden', async ({ pag
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Videoportal' })).toBeVisible();
 
-  const logout = page.getByRole('button', { name: 'Abmelden' });
+  // iPhone: „Abmelden“ liegt im Menü der Kopfzeile.
+  const iphone = testInfo.project.name === 'iphone';
+  if (iphone) await page.getByRole('button', { name: 'Menü' }).tap();
+  const logout = page.getByRole(iphone ? 'menuitem' : 'button', { name: 'Abmelden' });
   const logoutBox = await logout.boundingBox();
   expect(logoutBox?.height).toBeGreaterThanOrEqual(44);
   expect(logoutBox?.width).toBeGreaterThanOrEqual(44);

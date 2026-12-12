@@ -31,6 +31,8 @@ test('Video spielt über die signierte Adresse; Sprung fordert neuen Range-Reque
   }, src);
   const video = page.locator('#film');
 
+  // Außerhalb des Sichtbereichs (lange Startseite) läuft die Wiedergabe im Browser nicht an.
+  await video.scrollIntoViewIfNeeded();
   await video.evaluate((v: HTMLVideoElement) => v.play());
   await expect
     .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
