@@ -12,6 +12,10 @@ services:
     build: .
     image: ${APP_IMAGE:-videoportal-app}
     restart: unless-stopped
+    environment:
+      APP_PASSWORD_HASH: ${APP_PASSWORD_HASH:-}
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      MEDIA_SECRET: ${MEDIA_SECRET:-}
     volumes:
       - data:/data
       - ${KURSE_HOST_DIR:-./kurse}:/kurse:ro
@@ -22,6 +26,8 @@ services:
   web:
     image: nginx:1-alpine
     restart: unless-stopped
+    environment:
+      MEDIA_SECRET: ${MEDIA_SECRET:-}
     ports:
       - ${HOST_PORT:-8098}:80
     volumes:

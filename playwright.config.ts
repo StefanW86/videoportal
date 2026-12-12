@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { authFile } from './tests/e2e/auth';
 
 function env(name: string): string {
   const value = process.env[name];
@@ -12,6 +13,12 @@ const PORTS = {
   iphone: env('E2E_PORT_IPHONE'),
 };
 const PW_PORT = env('PW_PORT');
+
+const DEVICES = [
+  { name: 'ipad-hoch', device: 'iPad (gen 11)', port: 'hoch' },
+  { name: 'ipad-quer', device: 'iPad (gen 11) landscape', port: 'quer' },
+  { name: 'iphone', device: 'iPhone 17', port: 'iphone' },
+] as const;
 
 const shutdown = { signal: 'SIGTERM', timeout: 20_000 } as const;
 
@@ -29,20 +36,18 @@ export default defineConfig({
   use: {
     connectOptions: { wsEndpoint: `ws://127.0.0.1:${PW_PORT}/` },
   },
-  projects: [
-    {
-      name: 'ipad-hoch',
-      use: { ...devices['iPad (gen 11)'], baseURL: `http://localhost:${PORTS.hoch}` },
-    },
-    {
-      name: 'ipad-quer',
-      use: { ...devices['iPad (gen 11) landscape'], baseURL: `http://localhost:${PORTS.quer}` },
-    },
-    {
-      name: 'iphone',
-      use: { ...devices['iPhone 17'], baseURL: `http://localhost:${PORTS.iphone}` },
-    },
-  ],
+  // Je Gerät meldet ein Setup-Projekt an; die Geräteprojekte übernehmen dessen Cookie.
+  projects: DEVICES.flatMap(({ name, device, port }) => {
+    const use = { ...devices[device], baseURL: `http://localhost:${PORTS[port]}` };
+    return [
+      { name: `setup-${name}`, testMatch: 'auth.setup.ts', use },
+      {
+        name,
+        dependencies: [`setup-${name}`],
+        use: { ...use, storageState: authFile(name) },
+      },
+    ];
+  }),
   webServer: [
     stack('hoch'),
     stack('quer'),

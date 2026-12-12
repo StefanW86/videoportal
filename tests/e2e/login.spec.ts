@@ -25,7 +25,7 @@ test('Anmelden mit falschem und richtigem Passwort, dann Abmelden', async ({ pag
 
   await passwordField(page).fill('falsch');
   await submit(page).tap(tapCorner);
-  await expect(page.getByRole('alert')).toHaveText('Passwort falsch');
+  await expect(page.getByRole('alert').filter({ hasText: 'Passwort falsch' })).toBeVisible();
   await expectNoHorizontalScroll(page);
   const shots = process.env.E2E_SCREENSHOT_DIR;
   if (shots) {
