@@ -42,8 +42,13 @@ export const requireSession = (req: Request): Response | null =>
   hasSession(req) ? null : unauthorized();
 
 export function sessionCookie(value: string, maxAge: number, secure: boolean): string {
-  const parts = [`${SESSION_COOKIE}=${value}`, 'Path=/', `Max-Age=${maxAge}`, 'HttpOnly'];
-  parts.push('SameSite=Lax');
+  const parts = [
+    `${SESSION_COOKIE}=${value}`,
+    'Path=/',
+    `Max-Age=${maxAge}`,
+    'HttpOnly',
+    'SameSite=Lax',
+  ];
   if (secure) parts.push('Secure');
   return parts.join('; ');
 }

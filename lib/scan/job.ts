@@ -29,11 +29,13 @@ const progress = (phase: ScanPhase, done: number, total: number) =>
 
 export const getScanStatus = (): ScanStatus => ({ ...store.videoportalScan! });
 
+type VideoRow = { id: string; rel_path: string; duration: number | null };
+
 /** Fehler einzelner Dateien überspringen: das Video bleibt mit dem Original bzw. ohne Bild nutzbar. */
 async function eachFile(
   phase: ScanPhase,
-  rows: { id: string; rel_path: string; duration: number | null }[],
-  work: (row: (typeof rows)[number], src: string) => Promise<void>,
+  rows: VideoRow[],
+  work: (row: VideoRow, src: string) => Promise<void>,
 ) {
   for (const [i, row] of rows.entries()) {
     progress(phase, i, rows.length);
@@ -53,11 +55,7 @@ async function run() {
   const select = (where: string) =>
     db
       .prepare(`SELECT id, rel_path, duration FROM video WHERE ${where} ORDER BY rel_path`)
-      .all() as {
-      id: string;
-      rel_path: string;
-      duration: number | null;
-    }[];
+      .all() as VideoRow[];
 
   await eachFile('umpacken', select('needs_remux = 1 AND remux_done = 0'), async (row, src) => {
     const hevcTag = (await probe(src)).video.codec === 'hevc';
