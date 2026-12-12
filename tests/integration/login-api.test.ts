@@ -80,6 +80,15 @@ test('5 Fehlversuche sperren die IP für 15 min, andere IP bleibt frei', async (
   expect((await fromA('richtig')).status).toBe(204);
 });
 
+test('50 gleichzeitige Fehlversuche: höchstens 5 werden ausgewertet, der Rest bekommt 429', async () => {
+  const statuses = (await Promise.all(Array.from({ length: 50 }, () => fromA('falsch')))).map(
+    (res) => res.status,
+  );
+
+  expect(statuses.filter((s) => s === 401)).toHaveLength(5);
+  expect(statuses.filter((s) => s === 429)).toHaveLength(45);
+});
+
 test('Erfolg nach 3 Fehlversuchen setzt den Zähler zurück', async () => {
   for (let i = 0; i < 3; i++) await fromA('falsch');
   expect((await fromA('richtig')).status).toBe(204);
