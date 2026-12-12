@@ -20,7 +20,7 @@ CONF
 docker network create "$id" >/dev/null
 docker run -d --name "$id-app" --network "$id" --network-alias app \
   -v "$dir/app.conf:/etc/nginx/conf.d/default.conf:ro" nginx:1-alpine >/dev/null
-docker run -d --name "$id-web" --network "$id" -p 0.0.0.0::8080 \
+docker run -d --name "$id-web" --network "$id" -e MEDIA_SECRET=x -p 0.0.0.0::8080 \
   -v "$PWD/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro" nginx:1-alpine >/dev/null
 sleep 2
 

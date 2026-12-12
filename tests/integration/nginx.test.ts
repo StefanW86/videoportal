@@ -108,10 +108,13 @@ describe.skipIf(!BASE || !SECRET)('nginx-Auslieferung', { timeout: 90_000 }, () 
       ['Pfad mit kodiertem ..', '/media/%2e%2e%2f%2e%2e%2fetc%2fpasswd'],
       ['Verzeichnis', '/media/01%20Grundlagen/'],
       ['andere Endung', '/media/04%20Format/01%20X/01%20Film.mkv'],
-      ['fehlende Datei', '/media/01%20Grundlagen/Gibt%20es%20nicht.mp4'],
     ])('%s: 404', async (_name, url) => {
       const res = await get(`${url}${query(media(LANG))}`);
       expect(res.status).toBe(404);
+    });
+
+    it('fehlende Datei, korrekt signiert: 404', async () => {
+      expect((await get(media('01 Grundlagen/Gibt es nicht.mp4'))).status).toBe(404);
     });
   });
 

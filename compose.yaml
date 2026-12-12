@@ -32,10 +32,10 @@ services:
       - ${HOST_PORT:-8098}:8080
     volumes:
       - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
-      - ${KURSE_HOST_DIR:-./kurse}:/kurse:ro
+      - ${KURSE_HOST_DIR:-./kurse}:/srv/kurse:ro
       - type: volume
         source: data
-        target: /data/cache
+        target: /srv/cache
         read_only: true
         volume:
           subpath: cache
