@@ -20,6 +20,9 @@ test.beforeEach(async ({ page, request }) => {
   }
 });
 
+// Das Verlassen beim Schließen der Seite sendet sonst ungestubbt die Position und stört parallele Fortschrittstests.
+test.afterEach(({ page }) => page.goto('about:blank'));
+
 const video = (page: Page) => page.locator('video');
 const time = (page: Page) => video(page).evaluate((v: HTMLVideoElement) => v.currentTime);
 const rate = (page: Page) => video(page).evaluate((v: HTMLVideoElement) => v.playbackRate);
