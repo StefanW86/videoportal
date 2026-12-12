@@ -164,9 +164,9 @@
     "REQ-23"
    ],
    "model": "sonnet",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "fa45ef7",
+   "notes": "Fix: /cloudflare ignoriert, Test auf fremdes Deploy-Repo entfernt, README password-hash im Dev-Checkout. Deploy-Eintrag (Diff /tmp/deploy-videoportal.diff, vom Review geprüft) bei Integration per gh api in swdhomelab/deploy setzen. Workaround-Klon ~/dev/swdhomelab-deploy vom Nutzer zu löschen."
   }
  ],
  "closing": {
