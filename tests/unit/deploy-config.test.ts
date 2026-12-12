@@ -68,3 +68,21 @@ describe('README', () => {
     expect(readme).toContain(text);
   });
 });
+
+describe('e2e-lib free_ports', () => {
+  it('wählt Ports unterhalb des ephemeren Bereichs', () => {
+    const [low] = readFileSync('/proc/sys/net/ipv4/ip_local_port_range', 'utf8')
+      .trim()
+      .split(/\s+/)
+      .map(Number);
+    const ports = execFileSync('bash', ['-c', '. scripts/e2e-lib.sh; free_ports 40'], {
+      encoding: 'utf8',
+    })
+      .trim()
+      .split(' ')
+      .map(Number);
+
+    expect(ports).toHaveLength(40);
+    expect(Math.max(...ports)).toBeLessThan(low);
+  });
+});

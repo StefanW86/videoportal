@@ -113,6 +113,14 @@ describe.skipIf(!BASE || !SECRET)('nginx-Auslieferung', { timeout: 90_000 }, () 
       expect(res.status).toBe(404);
     });
 
+    it('Endung in Großbuchstaben (.MP4): 200 video/mp4', async () => {
+      const rel = '.nginx/Gross.MP4';
+      const res = await get(`${encodeURI(`/media/${rel}`)}${query(media(rel))}`);
+      expect(res.status).toBe(200);
+      expect(res.headers.get('content-type')).toBe('video/mp4');
+      await res.arrayBuffer();
+    });
+
     it('fehlende Datei, korrekt signiert: 404', async () => {
       expect((await get(media('01 Grundlagen/Gibt es nicht.mp4'))).status).toBe(404);
     });

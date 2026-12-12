@@ -22,6 +22,8 @@ const FIXTURES: Fixture[] = [
   { file: '03 Autoplay/01 A/01 Ende.mp4', seconds: 4 },
   { file: '03 Autoplay/02 B/01 Anfang.mp4', seconds: 4 },
   { file: '04 Format/01 X/01 Film.mkv', seconds: 4 },
+  // Versteckter Ordner: der Scan ignoriert ihn, nginx liefert ihn trotzdem (Endung groß).
+  { file: '.nginx/Gross.MP4', seconds: 2 },
 ];
 
 for (const { file, seconds, args = [], faststart = true } of FIXTURES) {

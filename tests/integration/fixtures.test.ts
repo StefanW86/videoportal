@@ -18,6 +18,7 @@ const FILES = [
   '03 Autoplay/01 A/01 Ende.mp4',
   '03 Autoplay/02 B/01 Anfang.mp4',
   '04 Format/01 X/01 Film.mkv',
+  '.nginx/Gross.MP4',
 ].map((f) => path.join(ROOT, f));
 
 const mtimes = () => FILES.map((f) => statSync(f).mtimeMs);

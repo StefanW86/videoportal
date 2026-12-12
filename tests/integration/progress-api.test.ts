@@ -82,6 +82,8 @@ test('unbekannte ID und nicht abspielbares Video → 404', async () => {
   expect((await post('unbekannt', body)).status).toBe(404);
   expect((await put('unbekannt', { watched: true })).status).toBe(404);
   expect((await post(idOf(AC3), body)).status).toBe(404);
+  expect((await put(idOf(AC3), { watched: true })).status).toBe(404);
+  expect(state(AC3)).toBeUndefined();
   expect(state(AC3)).toBeUndefined();
 });
 

@@ -1,5 +1,14 @@
 import './catalogEnv';
-import { copyFileSync, existsSync, mkdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  rmSync,
+  symlinkSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs';
 import path from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, expect, test } from 'vitest';
@@ -173,6 +182,34 @@ test('kaputte Datei: nicht lesbar, übrige Dateien eingelesen', async () => {
     { title: 'Anfang', playable: 1, reason: null },
     { title: 'Ende', playable: 1, reason: null },
     { title: 'Kaputt', playable: 0, reason: 'Datei nicht lesbar' },
+  ]);
+});
+
+test('nicht stat-bare Einträge (Dangling-Symlink) werden übersprungen, der Scan läuft weiter', async () => {
+  mirror(kurse, '03 Autoplay');
+  symlinkSync(path.join(tmp, 'gibt-es-nicht'), path.join(kurse, '03 Autoplay', '01 A', 'Tot.mp4'));
+  symlinkSync(path.join(tmp, 'gibt-es-nicht'), path.join(kurse, '03 Autoplay', '03 Tot'));
+
+  await syncCatalog(db, kurse);
+
+  expect(rows('SELECT title FROM video ORDER BY title')).toEqual([
+    { title: 'Anfang' },
+    { title: 'Ende' },
+  ]);
+});
+
+test('Datei ohne Leserecht: nicht lesbar, Scan läuft weiter', async () => {
+  mirror(kurse, '03 Autoplay');
+  const locked = path.join(kurse, '03 Autoplay', '01 A', '02 Gesperrt.mp4');
+  copyFileSync(path.join(FIXTURES, '03 Autoplay/01 A/01 Ende.mp4'), locked);
+  chmodSync(locked, 0o000);
+
+  await syncCatalog(db, kurse);
+
+  expect(rows('SELECT title, playable, reason FROM video ORDER BY title')).toEqual([
+    { title: 'Anfang', playable: 1, reason: null },
+    { title: 'Ende', playable: 1, reason: null },
+    { title: 'Gesperrt', playable: 0, reason: 'Datei nicht lesbar' },
   ]);
 });
 

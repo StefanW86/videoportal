@@ -19,6 +19,22 @@ const check = (...atoms: Buffer[]) => {
   return isFaststart((pos, len) => file.subarray(pos, pos + len), file.length);
 };
 
+const withSize = (size: number, largeSize?: bigint) => {
+  const b = Buffer.alloc(largeSize === undefined ? 8 : 16);
+  b.writeUInt32BE(size, 0);
+  b.write('free', 4, 'latin1');
+  if (largeSize !== undefined) b.writeBigUInt64BE(largeSize, 8);
+  return b;
+};
+
+test.each([
+  ['64-bit-Größe 0', withSize(1, 0n)],
+  ['64-bit-Größe unter 16', withSize(1, 8n)],
+  ['Größe unter 8', withSize(4)],
+])('ungültige Atomgröße (%s) → false statt Endlosschleife', (_name, bad) => {
+  expect(check(atom('ftyp'), bad, atom('moov'))).toBe(false);
+});
+
 test('ftyp, moov, mdat → Faststart', () => {
   expect(check(atom('ftyp'), atom('moov'), atom('mdat'))).toBe(true);
 });

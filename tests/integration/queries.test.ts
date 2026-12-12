@@ -62,6 +62,9 @@ test('courseVideos: flache Liste in Anzeigereihenfolge', () => {
 });
 
 test('listCourses: Zähler zählen nur abspielbare Videos; Kursbild; gesehen zählt Videos mit watched', () => {
+  db.prepare('UPDATE video SET thumb_done = 1 WHERE rel_path = ?').run(
+    rel(GRUNDLAGEN, '01 Einstieg', '01 Begrüßung.mp4'),
+  );
   db.prepare('INSERT INTO progress (rel_path, watched, updated_at) VALUES (?, 1, 1)').run(
     rel(GRUNDLAGEN, '01 Einstieg', '01 Begrüßung.mp4'),
   );
@@ -75,6 +78,16 @@ test('listCourses: Zähler zählen nur abspielbare Videos; Kursbild; gesehen zä
     },
     { title: 'Fortschritt', total: 4, watched: 0 },
   ]);
+});
+
+test('listCourses: Kursbild ist das erste abspielbare Video mit Vorschaubild, sonst null', () => {
+  expect(listCourses(db)[0].coverRelPath).toBeNull();
+
+  db.prepare('UPDATE video SET thumb_done = 1 WHERE rel_path = ?').run(
+    rel(GRUNDLAGEN, '01 Einstieg', '02 Überblick.mp4'),
+  );
+
+  expect(listCourses(db)[0].coverRelPath).toBe(rel(GRUNDLAGEN, '01 Einstieg', '02 Überblick.mp4'));
 });
 
 test('getCourse: Kapitel mit Videos und Fortschritt; unbekannte ID → null', () => {
