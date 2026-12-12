@@ -9,7 +9,6 @@ import { remuxPath, thumbPath } from '../../lib/paths';
 import { makeTmp, mirror, removeDir } from './catalogEnv';
 
 const FIXTURES = path.resolve('tests/fixtures/kurse');
-const LANG = '01 Grundlagen/02 Vertiefung/01 Lang.mp4';
 const BEGRUESSUNG = '01 Grundlagen/01 Einstieg/01 Begrüßung.mp4';
 
 let tmp: string;
