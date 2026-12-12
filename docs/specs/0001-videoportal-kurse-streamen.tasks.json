@@ -11,9 +11,9 @@
     "REQ-19"
    ],
    "model": "opus",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "97c3ec2",
+   "notes": "Low: tests/integration/fixtures.test.ts:43 ffprobe-Format nach Red-Commit geändert (csv lieferte \"ac3,\"), Assertion unverändert – begründet, kein Fix."
   },
   {
    "id": "T02",
