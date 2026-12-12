@@ -114,9 +114,9 @@
     "REQ-19"
    ],
    "model": "sonnet",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "9065bc9",
+   "notes": "Fix: echter HTTP 404 für /video und /kurs (Suspense+connection raus, cacheComponents aus). Low: components/player/usePlayer.ts video.play() ohne catch; tests/e2e/player.spec.ts Breadcrumb-/Alert-Erwartung nach Test-Commit gelockert ([data-slot=alert] statt Rolle)."
   },
   {
    "id": "T08",
