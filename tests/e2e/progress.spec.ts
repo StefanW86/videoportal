@@ -133,6 +133,36 @@ test('ipad-quer: Switch „Gesehen“ im Player, danach Start bei 0', async ({ p
   expect(await time(page)).toBe(0);
 });
 
+test('ipad-quer: „Gesehen“ im Player aus nach Ansehen: Position 0, nicht in Weiterschauen', async ({
+  page,
+}) => {
+  test.skip(!onDevice('ipad-quer'));
+  await page.goto(`/video/${TEIL_4}`);
+  const ended = page.waitForResponse(isSave(7.5));
+  await play(page);
+  await ended;
+  const watched = page.getByRole('switch', { name: 'Gesehen' });
+  await expect(watched).toBeChecked();
+
+  const saved = page.waitForResponse((r) => r.url().includes('/api/watched/'));
+  await watched.tap();
+  await saved;
+  await expect(watched).not.toBeChecked();
+
+  await page
+    .getByRole('navigation', { name: 'breadcrumb' })
+    .getByRole('link', { name: 'Fortschritt' })
+    .tap();
+  await expect(page).toHaveURL(/\/kurs\//);
+  await expect(row(page, 'Teil 4').getByLabel('gesehen', { exact: true })).toHaveCount(0);
+  await expect(row(page, 'Teil 4').getByRole('progressbar')).toHaveCount(0);
+
+  await page.goto('/');
+  await expect(
+    continueSection(page).locator('[data-slot="card"]', { hasText: 'Teil 4' }),
+  ).toHaveCount(0);
+});
+
 test('iphone: Weiterschauen zeigt Teil 3 einspaltig', async ({ page }) => {
   test.skip(!onDevice('iphone'));
   await page.goto(`/video/${TEIL_3}`);
