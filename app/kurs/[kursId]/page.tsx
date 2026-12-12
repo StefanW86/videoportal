@@ -1,7 +1,5 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { connection } from 'next/server';
-import { Suspense } from 'react';
 import { Header } from '@/components/Header';
 import { Thumb } from '@/components/Thumb';
 import { VideoRow } from '@/components/VideoRow';
@@ -14,14 +12,12 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
 import { Progress } from '@/components/ui/progress';
-import { Skeleton } from '@/components/ui/skeleton';
 import { signMediaUrl } from '@/lib/auth/mediaUrl';
 import { getCourse, type VideoItem } from '@/lib/catalog/queries';
 import { unixNow } from '@/lib/format';
 
-async function Course({ params }: { params: Promise<{ kursId: string }> }) {
+export default async function CoursePage({ params }: { params: Promise<{ kursId: string }> }) {
   const { kursId } = await params;
-  await connection();
   const course = getCourse(kursId);
   if (!course) notFound();
 
@@ -34,6 +30,7 @@ async function Course({ params }: { params: Promise<{ kursId: string }> }) {
 
   return (
     <>
+      <Header />
       <Breadcrumb className="mb-4">
         <BreadcrumbList>
           <BreadcrumbItem>
@@ -75,17 +72,6 @@ async function Course({ params }: { params: Promise<{ kursId: string }> }) {
           </section>
         ))}
       </div>
-    </>
-  );
-}
-
-export default function CoursePage({ params }: { params: Promise<{ kursId: string }> }) {
-  return (
-    <>
-      <Header />
-      <Suspense fallback={<Skeleton className="h-48 w-full" />}>
-        <Course params={params} />
-      </Suspense>
     </>
   );
 }
