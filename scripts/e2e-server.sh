@@ -12,7 +12,7 @@ case $device in
   *) echo "Unbekanntes Gerät: $device" >&2; exit 2 ;;
 esac
 export HOST_PORT=$port KURSE_HOST_DIR=./tests/fixtures/kurse
-SESSION_SECRET=$(openssl rand -hex 32) MEDIA_SECRET=$(openssl rand -hex 32)
+SESSION_SECRET=$(openssl rand -hex 32) MEDIA_SECRET=${E2E_MEDIA_SECRET:-$(openssl rand -hex 32)}
 APP_PASSWORD_HASH=$(node --input-type=module -e "
   import { hashPassword } from './lib/auth/password.ts';
   import { E2E_PASSWORD } from './tests/e2e/auth.ts';

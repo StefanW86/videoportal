@@ -9,3 +9,15 @@ e2e_compose() {
   shift
   docker compose -p "videoportal-e2e-$E2E_SLUG-$device" -f compose.yaml "$@"
 }
+
+free_ports() {
+  local used port found=()
+  used=$(ss -ltnH | awk '{print $4}' | sed -E 's/.*:([0-9]+)$/\1/')
+  while ((${#found[@]} < $1)); do
+    port=$((20000 + RANDOM % 40000))
+    if ! grep -qx "$port" <<<"$used" && [[ " ${found[*]} " != *" $port "* ]]; then
+      found+=("$port")
+    fi
+  done
+  echo "${found[@]}"
+}

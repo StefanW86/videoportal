@@ -16,4 +16,5 @@ quiet() {
 quiet npm run --silent lint
 quiet npm run --silent typecheck
 npm test --silent
+flock "${TMPDIR:-/tmp}/e2e.lock" scripts/test-nginx.sh
 flock "${TMPDIR:-/tmp}/e2e.lock" npm run --silent e2e -- "$@"
