@@ -10,6 +10,14 @@ const GREETING = idOf('01 Einstieg', '01 Begrüßung');
 const AC3 = idOf('02 Vertiefung', '03 Ton AC3');
 const BONUS = idOf('02 Vertiefung', 'Bonus');
 
+// Gespeicherter Fortschritt würde Tests über Läufe und parallele Tests hinweg beeinflussen.
+test.beforeEach(async ({ page, request }) => {
+  await page.route('**/api/progress/**', (route) => route.fulfill({ status: 204 }));
+  for (const id of [LANG, OVERVIEW, GREETING, BONUS]) {
+    await request.put(`/api/watched/${id}`, { data: { watched: false } });
+  }
+});
+
 const video = (page: Page) => page.locator('video');
 const time = (page: Page) => video(page).evaluate((v: HTMLVideoElement) => v.currentTime);
 const rate = (page: Page) => video(page).evaluate((v: HTMLVideoElement) => v.playbackRate);

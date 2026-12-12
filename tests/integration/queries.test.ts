@@ -9,6 +9,7 @@ import {
   getVideo,
   listCourses,
   nextPlayable,
+  continueWatching,
 } from '../../lib/catalog/queries';
 import { syncCatalog } from '../../lib/catalog/sync';
 import { openDb } from '../../lib/db';
@@ -60,7 +61,7 @@ test('courseVideos: flache Liste in Anzeigereihenfolge', () => {
   ]);
 });
 
-test('listCourses: Zähler und Kursbild; gesehen zählt Videos mit watched', () => {
+test('listCourses: Zähler zählen nur abspielbare Videos; Kursbild; gesehen zählt Videos mit watched', () => {
   db.prepare('INSERT INTO progress (rel_path, watched, updated_at) VALUES (?, 1, 1)').run(
     rel(GRUNDLAGEN, '01 Einstieg', '01 Begrüßung.mp4'),
   );
@@ -68,7 +69,7 @@ test('listCourses: Zähler und Kursbild; gesehen zählt Videos mit watched', () 
   expect(listCourses(db)).toMatchObject([
     {
       title: 'Grundlagen',
-      total: 6,
+      total: 5,
       watched: 1,
       coverRelPath: rel(GRUNDLAGEN, '01 Einstieg', '01 Begrüßung.mp4'),
     },
@@ -105,4 +106,24 @@ test('getVideo: mit Kurs- und Kapiteltitel; unbekannte ID → null', () => {
     reason: 'Tonformat ac3 nicht unterstützt – bitte als AAC wandeln',
   });
   expect(getVideo('nope', db)).toBeNull();
+});
+
+test('continueWatching: begonnene, nicht gesehene, nicht abspielbare ausgenommen; neueste zuerst, höchstens 3', () => {
+  const insert = db.prepare(
+    'INSERT INTO progress (rel_path, position, watched, updated_at) VALUES (?, ?, ?, ?)',
+  );
+  const fortschritt = (n: number) => rel('02 Fortschritt', '01 Kapitel', `0${n} Teil ${n}.mp4`);
+  insert.run(fortschritt(1), 3, 0, 10);
+  insert.run(fortschritt(2), 3, 0, 40);
+  insert.run(fortschritt(3), 3, 1, 50);
+  insert.run(fortschritt(4), 0, 0, 60);
+  insert.run(rel(GRUNDLAGEN, '02 Vertiefung', '03 Ton AC3.mp4'), 3, 0, 70);
+  insert.run(rel(GRUNDLAGEN, '01 Einstieg', '01 Begrüßung.mp4'), 3, 0, 30);
+
+  expect(continueWatching(3, db).map((v) => v.relPath)).toEqual([
+    fortschritt(2),
+    rel(GRUNDLAGEN, '01 Einstieg', '01 Begrüßung.mp4'),
+    fortschritt(1),
+  ]);
+  expect(continueWatching(2, db)).toHaveLength(2);
 });

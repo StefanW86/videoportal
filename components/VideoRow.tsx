@@ -1,5 +1,6 @@
 import { Check, Ban } from 'lucide-react';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { Thumb } from '@/components/Thumb';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
@@ -28,11 +29,13 @@ type VideoRowProps = {
   /** Kleineres Vorschaubild, für den Kursinhalt neben dem Player. */
   compact?: boolean;
   current?: boolean;
+  /** Bedienelement neben dem Link (nur bei abspielbaren Videos). */
+  action?: ReactNode;
   /** Ersetzt die Navigation durch den Link. */
   onSelect?: () => void;
 };
 
-export function VideoRow({ video, thumbSrc, compact, current, onSelect }: VideoRowProps) {
+export function VideoRow({ video, thumbSrc, compact, current, action, onSelect }: VideoRowProps) {
   const content = (
     <>
       <Thumb
@@ -61,21 +64,28 @@ export function VideoRow({ video, thumbSrc, compact, current, onSelect }: VideoR
     </>
   );
   return video.playable ? (
-    <Link
-      data-slot="video-row"
-      href={`/video/${video.id}`}
-      aria-current={current || undefined}
-      onClick={
-        onSelect &&
-        ((e) => {
-          e.preventDefault();
-          onSelect();
-        })
-      }
-      className={cn(rowClass, 'transition-colors hover:bg-accent', current && 'bg-accent')}
-    >
-      {content}
-    </Link>
+    <div data-slot="video-item" className="flex items-center gap-1">
+      <Link
+        data-slot="video-row"
+        href={`/video/${video.id}`}
+        aria-current={current || undefined}
+        onClick={
+          onSelect &&
+          ((e) => {
+            e.preventDefault();
+            onSelect();
+          })
+        }
+        className={cn(
+          rowClass,
+          'min-w-0 flex-1 transition-colors hover:bg-accent',
+          current && 'bg-accent',
+        )}
+      >
+        {content}
+      </Link>
+      {action}
+    </div>
   ) : (
     <div data-slot="video-row" className={cn(rowClass, 'opacity-50')}>
       {content}

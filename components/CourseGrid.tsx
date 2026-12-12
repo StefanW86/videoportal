@@ -3,6 +3,9 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { signMediaUrl } from '@/lib/auth/mediaUrl';
 import type { CourseSummary } from '@/lib/catalog/queries';
 
+export const courseGridClass =
+  'grid grid-cols-1 gap-4 pb-6 min-[600px]:grid-cols-2 min-[900px]:grid-cols-3';
+
 /** `now` in Unix-Sekunden für die Signatur der Vorschaubilder. */
 export function CourseGrid({ courses, now }: { courses: CourseSummary[]; now: number }) {
   if (courses.length === 0) {
@@ -18,7 +21,7 @@ export function CourseGrid({ courses, now }: { courses: CourseSummary[]; now: nu
     );
   }
   return (
-    <div className="grid grid-cols-1 gap-4 pb-6 min-[600px]:grid-cols-2 min-[900px]:grid-cols-3">
+    <div className={courseGridClass}>
       {courses.map((c) => (
         <CourseCard
           key={c.id}

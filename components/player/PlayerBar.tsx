@@ -1,5 +1,6 @@
 import { RotateCcw, RotateCw, SkipForward } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
@@ -7,6 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 import { formatRate, PLAYBACK_RATES } from '@/lib/playbackRates';
 
 const buttonClass = 'h-11 min-w-11 px-3';
@@ -14,19 +16,23 @@ const label = 'max-[599px]:sr-only';
 
 export function PlayerBar({
   rate,
+  watched,
   hasNext,
   onSkip,
   onRate,
+  onWatched,
   onNext,
 }: {
   rate: number;
+  watched: boolean;
   hasNext: boolean;
   onSkip: (seconds: number) => void;
   onRate: (rate: number) => void;
+  onWatched: (watched: boolean) => void;
   onNext: () => void;
 }) {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <Button
         variant="outline"
         aria-label="−10 s"
@@ -57,6 +63,10 @@ export function PlayerBar({
           ))}
         </SelectContent>
       </Select>
+      <Label className="min-h-11 gap-2">
+        <Switch checked={watched} onCheckedChange={onWatched} />
+        Gesehen
+      </Label>
       <Button
         aria-label="Weiter"
         disabled={!hasNext}

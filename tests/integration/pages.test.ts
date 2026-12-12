@@ -32,7 +32,7 @@ test('Startseite: mit Katalog keine Leer-Meldung, Karte mit Titel und Fortschrit
 
     expect(html).not.toContain('Noch keine Kurse');
     expect(html).toContain('Grundlagen');
-    expect(html).toContain('0 von 6 gesehen');
+    expect(html).toContain('0 von 5 gesehen');
   } finally {
     db.close();
     removeDir(tmp);

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Header } from '@/components/Header';
+import { WatchedToggle } from '@/components/WatchedToggle';
 import { Thumb } from '@/components/Thumb';
 import { VideoRow } from '@/components/VideoRow';
 import {
@@ -11,10 +12,12 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
+import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { signMediaUrl } from '@/lib/auth/mediaUrl';
 import { getCourse, type VideoItem } from '@/lib/catalog/queries';
 import { unixNow } from '@/lib/format';
+import { resumeTarget } from '@/lib/progress';
 
 export default async function CoursePage({ params }: { params: Promise<{ kursId: string }> }) {
   const { kursId } = await params;
@@ -26,7 +29,9 @@ export default async function CoursePage({ params }: { params: Promise<{ kursId:
     v.playable && v.thumbDone ? signMediaUrl('thumbs', `${v.relPath}.jpg`, now) : null;
   const videos = course.chapters.flatMap((c) => c.videos);
   const cover = videos.find((v) => v.playable && v.thumbDone);
-  const watched = videos.filter((v) => v.watched).length;
+  const playable = videos.filter((v) => v.playable);
+  const watched = playable.filter((v) => v.watched).length;
+  const resume = resumeTarget(videos);
 
   return (
     <>
@@ -51,9 +56,16 @@ export default async function CoursePage({ params }: { params: Promise<{ kursId:
         <div className="min-w-0 flex-1 space-y-2">
           <h2 className="text-xl font-semibold">{course.title}</h2>
           <p className="text-sm text-muted-foreground">
-            {watched} von {videos.length} gesehen
+            {watched} von {playable.length} gesehen
           </p>
-          <Progress value={videos.length ? (watched / videos.length) * 100 : 0} />
+          <Progress value={playable.length ? (watched / playable.length) * 100 : 0} />
+          {resume && (
+            <Button asChild className="h-11 bg-blue-600 text-white hover:bg-blue-700">
+              <Link href={`/video/${resume.video.id}`}>
+                {resume.fromStart ? 'Von vorn' : 'Fortsetzen'}
+              </Link>
+            </Button>
+          )}
         </div>
       </div>
       <div className="space-y-6 pb-6">
@@ -62,11 +74,16 @@ export default async function CoursePage({ params }: { params: Promise<{ kursId:
             <h3 className="mb-2 font-semibold">
               {chapter.nr !== null && `${chapter.nr} `}
               {chapter.title} · {chapter.videos.filter((v) => v.watched).length}/
-              {chapter.videos.length}
+              {chapter.videos.filter((v) => v.playable).length}
             </h3>
             <div className="space-y-1">
               {chapter.videos.map((v) => (
-                <VideoRow key={v.id} video={v} thumbSrc={thumb(v)} />
+                <VideoRow
+                  key={v.id}
+                  video={v}
+                  thumbSrc={thumb(v)}
+                  action={<WatchedToggle videoId={v.id} watched={v.watched} />}
+                />
               ))}
             </div>
           </section>

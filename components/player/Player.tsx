@@ -19,6 +19,7 @@ export function Player(props: { videos: PlayerVideo[]; initialId: string; initia
         courseId={current.courseId}
         courseTitle={current.courseTitle}
         title={current.title}
+        onLeave={player.saveCurrent}
       />
       <div className="grid gap-4 pb-6 min-[900px]:grid-cols-[2fr_1fr]">
         <div className="min-w-0 space-y-3">
@@ -38,15 +39,17 @@ export function Player(props: { videos: PlayerVideo[]; initialId: string; initia
           />
           <PlayerBar
             rate={player.rate}
+            watched={current.watched}
             hasNext={player.hasNext}
             onSkip={player.skip}
             onRate={player.changeRate}
+            onWatched={player.changeWatched}
             onNext={player.selectNext}
           />
         </div>
         <div className="relative min-h-0">
           <div className="min-[900px]:absolute min-[900px]:inset-0 min-[900px]:overflow-y-auto">
-            <CourseOutline videos={props.videos} currentId={current.id} onSelect={player.select} />
+            <CourseOutline videos={player.videos} currentId={current.id} onSelect={player.select} />
           </div>
         </div>
       </div>

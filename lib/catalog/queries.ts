@@ -66,9 +66,9 @@ export function listCourses(db: DatabaseSync = getDb()): CourseSummary[] {
   return db
     .prepare(
       `SELECT c.id, c.nr, c.title,
-        (SELECT count(*) FROM video v JOIN chapter ch ON ch.id = v.chapter_id WHERE ch.course_id = c.id) AS total,
+        (SELECT count(*) FROM video v JOIN chapter ch ON ch.id = v.chapter_id WHERE ch.course_id = c.id AND v.playable = 1) AS total,
         (SELECT count(*) FROM video v JOIN chapter ch ON ch.id = v.chapter_id
-          JOIN progress p ON p.rel_path = v.rel_path AND p.watched = 1 WHERE ch.course_id = c.id) AS watched,
+          JOIN progress p ON p.rel_path = v.rel_path AND p.watched = 1 WHERE ch.course_id = c.id AND v.playable = 1) AS watched,
         (SELECT v.rel_path FROM video v JOIN chapter ch ON ch.id = v.chapter_id
           WHERE ch.course_id = c.id AND v.playable = 1 ORDER BY ch.sort, v.sort LIMIT 1) AS coverRelPath
        FROM course c ORDER BY c.sort`,
@@ -81,6 +81,18 @@ export function courseVideos(courseId: string, db: DatabaseSync = getDb()): Vide
     db
       .prepare(`${VIDEO_SELECT} WHERE c.id = ? ORDER BY ch.sort, v.sort`)
       .all(courseId) as VideoRow[]
+  ).map(toVideo);
+}
+
+/** Begonnene, nicht gesehene Videos, zuletzt gespielte zuerst. */
+export function continueWatching(limit = 3, db: DatabaseSync = getDb()): VideoItem[] {
+  return (
+    db
+      .prepare(
+        `${VIDEO_SELECT} WHERE v.playable = 1 AND p.position > 0 AND p.watched = 0
+         ORDER BY p.updated_at DESC LIMIT ?`,
+      )
+      .all(limit) as VideoRow[]
   ).map(toVideo);
 }
 

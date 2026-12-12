@@ -11,7 +11,7 @@ const ready = (page: Page) => video(page).evaluate((v: HTMLVideoElement) => v.re
 const isSave = (position: number) => (r: import('@playwright/test').Response) =>
   r.url().includes('/api/progress/') && r.request().postDataJSON().position >= position;
 const row = (page: Page, title: string) =>
-  page.locator('[data-slot="video-row"]', { hasText: title });
+  page.locator('[data-slot="video-item"]', { hasText: title });
 const continueSection = (page: Page) => page.getByRole('region', { name: 'Weiterschauen' });
 
 const play = (page: Page) =>
@@ -43,25 +43,24 @@ test.afterAll(async ({ request }) => {
 test.describe('ipad-hoch', () => {
   test.skip(() => !onDevice('ipad-hoch'));
 
-  test('Teil 1 bei 4 s pausiert: Weiterschauen zeigt „noch 0:04“, Tap setzt fort', async ({
+  test('Teil 1 bei 2 s pausiert: Weiterschauen zeigt „noch 0:06“, Tap setzt fort', async ({
     page,
   }) => {
     await page.goto(`/video/${TEIL_1}`);
-    await playUntil(page, 4);
-    const saved = page.waitForResponse(isSave(4));
+    await playUntil(page, 2);
+    const saved = page.waitForResponse(isSave(2));
     await pause(page);
     await saved;
 
     await page.goto('/');
     const card = continueSection(page).locator('[data-slot="card"]', { hasText: 'Teil 1' });
     await expect(card).toContainText('Fortschritt');
-    await expect(card).toContainText(/noch 0:0[3-5]/);
+    await expect(card).toContainText(/noch 0:0[5-7]/);
 
     await card.locator('[data-slot="thumb"]').tap();
     await expect(page).toHaveURL(`/video/${TEIL_1}`);
-    await expect.poll(() => ready(page)).toBeGreaterThanOrEqual(1);
-    expect(await time(page)).toBeGreaterThanOrEqual(3);
-    expect(await time(page)).toBeLessThanOrEqual(5.5);
+    await expect.poll(() => time(page)).toBeGreaterThanOrEqual(1.5);
+    expect(await time(page)).toBeLessThanOrEqual(3.5);
   });
 
   test('Teil 2 bis Ende: Häkchen, Kapitelzähler 1/4, nicht in Weiterschauen', async ({ page }) => {
@@ -71,7 +70,7 @@ test.describe('ipad-hoch', () => {
     await saved;
 
     await page.goto(`/kurs/${catalogId('02 Fortschritt')}`);
-    await expect(row(page, 'Teil 2').getByLabel('gesehen')).toBeVisible();
+    await expect(row(page, 'Teil 2').getByLabel('gesehen', { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { level: 3 })).toContainText('1/4');
 
     await page.goto('/');
@@ -127,7 +126,7 @@ test('ipad-quer: Switch „Gesehen“ im Player, danach Start bei 0', async ({ p
   await expect(page.getByRole('switch', { name: 'Gesehen' })).toBeChecked();
 
   await page.goto(`/kurs/${catalogId('02 Fortschritt')}`);
-  await expect(row(page, 'Teil 4').getByLabel('gesehen')).toBeVisible();
+  await expect(row(page, 'Teil 4').getByLabel('gesehen', { exact: true })).toBeVisible();
 
   await page.goto(`/video/${TEIL_4}`);
   await expect.poll(() => ready(page)).toBeGreaterThanOrEqual(1);

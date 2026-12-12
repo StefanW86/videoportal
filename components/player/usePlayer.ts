@@ -1,14 +1,18 @@
 'use client';
 
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react';
 import { toast } from 'sonner';
+import { SAVE_ERROR, saveWatched } from '@/components/progressClient';
 import { nextPlayableAfter } from '@/lib/catalog/next';
+import { isWatchedAt, startPosition } from '@/lib/progress';
 import type { PlayerVideo } from './Player';
+
+type Progress = Pick<PlayerVideo, 'position' | 'watched'>;
 
 /** Zustand und Ereignisse des Players an einer Stelle: Quellwechsel, Sprünge, Tempo. */
 export function usePlayer({
   videoRef,
-  videos,
+  videos: loaded,
   initialId,
   initialRate,
 }: {
@@ -20,6 +24,10 @@ export function usePlayer({
   const resumeAfterLoad = useRef<boolean | null>(null);
   const [currentId, setCurrentId] = useState(initialId);
   const [rate, setRate] = useState(initialRate);
+  // Seit dem Laden der Seite geänderter Fortschritt, damit Outline und Fortsetzen aktuell bleiben.
+  const [changes, setChanges] = useState<Record<string, Progress>>({});
+  const saveFailed = useRef(false);
+  const videos = loaded.map((v) => ({ ...v, ...changes[v.id] }));
   const current = videos.find((v) => v.id === currentId)!;
   const next = nextPlayableAfter(videos, currentId);
 
@@ -38,8 +46,74 @@ export function usePlayer({
     resumeAfterLoad.current = null;
   }, [currentId, videoRef]);
 
+  function notifySaveFailed() {
+    if (saveFailed.current) return;
+    saveFailed.current = true;
+    toast.error(SAVE_ERROR);
+  }
+
+  /** Aktuelle Position des Elements speichern; ohne bekannte Dauer (nichts geladen) passiert nichts. */
+  function save(video: HTMLVideoElement, id: string, beacon = false) {
+    const { duration } = video;
+    if (!(duration > 0) || !isFinite(duration)) return;
+    const position = Math.min(video.currentTime, duration);
+    const body = JSON.stringify({ position, duration });
+    const url = `/api/progress/${id}`;
+    if (beacon) {
+      navigator.sendBeacon(url, new Blob([body], { type: 'application/json' }));
+      return;
+    }
+    setChanges((c) => ({
+      ...c,
+      [id]: {
+        position,
+        watched:
+          (c[id] ?? videos.find((v) => v.id === id)!).watched || isWatchedAt(position, duration),
+      },
+    }));
+    void fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body,
+      keepalive: true,
+    }).then((r) => r.ok || notifySaveFailed(), notifySaveFailed);
+  }
+  const saveCurrent = () => videoRef.current && save(videoRef.current, currentId);
+
+  // Fortschritt alle 5 s während der Wiedergabe, beim Verlassen der Seite bzw. des Players.
+  const saveWhilePlaying = useEffectEvent((video: HTMLVideoElement) => {
+    if (!video.paused) save(video, currentId);
+  });
+  const saveOnLeave = useEffectEvent((video: HTMLVideoElement) => save(video, currentId, true));
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const timer = setInterval(() => saveWhilePlaying(video), 5000);
+    const leave = () => saveOnLeave(video);
+    window.addEventListener('pagehide', leave);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('pagehide', leave);
+      leave();
+    };
+  }, [currentId, videoRef]);
+
+  function resume() {
+    const video = videoRef.current;
+    if (video && video.duration > 0) {
+      const at = startPosition(current, video.duration);
+      if (at > 0) video.currentTime = at;
+    }
+  }
+  const resumeOnMount = useEffectEvent(() => {
+    if (videoRef.current?.readyState) resume();
+  });
+  // Die Metadaten können vor der Hydration geladen sein; dann kommt kein `loadedmetadata` mehr.
+  useEffect(() => resumeOnMount(), []);
+
   function select(id: string) {
     if (id === currentId) return;
+    saveCurrent();
     resumeAfterLoad.current = !!videoRef.current && !videoRef.current.paused;
     setCurrentId(id);
     window.history.replaceState(null, '', `/video/${id}`);
@@ -67,14 +141,32 @@ export function usePlayer({
     if (!saved) toast.error('Tempo konnte nicht gespeichert werden');
   }
 
+  async function changeWatched(watched: boolean) {
+    setChanges((c) => ({
+      ...c,
+      [currentId]: { watched, position: watched ? current.position : 0 },
+    }));
+    if (!(await saveWatched(currentId, watched))) notifySaveFailed();
+  }
+
   return {
     current,
+    videos,
     rate,
     hasNext: !!next,
     select,
+    saveCurrent,
     skip,
     selectNext: () => next && select(next.id),
     changeRate,
-    videoProps: { onLoadedMetadata: applyRate },
+    changeWatched,
+    videoProps: {
+      onLoadedMetadata: () => {
+        applyRate();
+        resume();
+      },
+      onPause: saveCurrent,
+      onSeeked: saveCurrent,
+    },
   };
 }

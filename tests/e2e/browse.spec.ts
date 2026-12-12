@@ -6,7 +6,7 @@ test('Startseite: Karten in Reihenfolge, kein seitliches Scrollen, Tap auf Bild 
   page,
 }) => {
   await page.goto('/');
-  const cards = page.locator('[data-slot="card"]');
+  const cards = page.locator('a[href^="/kurs/"] [data-slot="card"]');
   await expect(cards).toHaveCount(4);
   const titles = ['Grundlagen', 'Fortschritt', 'Autoplay', 'Format'];
   for (const [i, title] of titles.entries()) {
@@ -28,7 +28,7 @@ test('iPhone: Kursraster einspaltig, Menü startet Einlesen', async ({ page }) =
   test.skip(!onDevice('iphone'));
   await page.goto('/');
   const boxes = await page
-    .locator('[data-slot="card"]')
+    .locator('a[href^="/kurs/"] [data-slot="card"]')
     .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().left));
   expect(new Set(boxes).size).toBe(1);
 
@@ -41,7 +41,7 @@ test('Kursraster: 2 Spalten iPad hoch, 3 iPad quer, 1 iPhone', async ({ page }) 
   const expected = { 'ipad-hoch': 2, 'ipad-quer': 3, iphone: 1 }[test.info().project.name]!;
   await page.goto('/');
   const columns = await page
-    .locator('[data-slot="card"]')
+    .locator('a[href^="/kurs/"] [data-slot="card"]')
     .first()
     .evaluate(
       (el) =>

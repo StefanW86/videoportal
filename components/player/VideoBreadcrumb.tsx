@@ -12,17 +12,20 @@ export function VideoBreadcrumb({
   courseId,
   courseTitle,
   title,
+  onLeave,
 }: {
   courseId: string;
   courseTitle: string;
   title: string;
+  /** Vor der Navigation, damit die Zielseite den gespeicherten Stand zeigt. */
+  onLeave?: () => void;
 }) {
   return (
     <Breadcrumb className="mb-4">
       <BreadcrumbList>
         <BreadcrumbItem>
           <BreadcrumbLink asChild>
-            <Link href="/" className="inline-flex min-h-11 items-center">
+            <Link href="/" onClick={onLeave} className="inline-flex min-h-11 items-center">
               Kurse
             </Link>
           </BreadcrumbLink>
@@ -30,7 +33,11 @@ export function VideoBreadcrumb({
         <BreadcrumbSeparator />
         <BreadcrumbItem>
           <BreadcrumbLink asChild>
-            <Link href={`/kurs/${courseId}`} className="inline-flex min-h-11 items-center">
+            <Link
+              href={`/kurs/${courseId}`}
+              onClick={onLeave}
+              className="inline-flex min-h-11 items-center"
+            >
               {courseTitle}
             </Link>
           </BreadcrumbLink>

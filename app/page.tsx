@@ -1,14 +1,21 @@
 import { connection } from 'next/server';
 import { Suspense } from 'react';
+import { ContinueWatching } from '@/components/ContinueWatching';
 import { CourseGrid } from '@/components/CourseGrid';
 import { Header } from '@/components/Header';
 import { Skeleton } from '@/components/ui/skeleton';
-import { listCourses } from '@/lib/catalog/queries';
+import { continueWatching, listCourses } from '@/lib/catalog/queries';
 import { unixNow } from '@/lib/format';
 
 async function Courses() {
   await connection();
-  return <CourseGrid courses={listCourses()} now={unixNow()} />;
+  const now = unixNow();
+  return (
+    <>
+      <ContinueWatching videos={continueWatching()} now={now} />
+      <CourseGrid courses={listCourses()} now={now} />
+    </>
+  );
 }
 
 export default function Home() {
