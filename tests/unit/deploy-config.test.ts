@@ -51,6 +51,10 @@ describe.skipIf(!existsSync(path))('Deploy-Skript', () => {
 });
 
 describe('Compose-Profil tunnel', () => {
+  it('ignoriert die Tunnel-Token-Datei cloudflare', () => {
+    expect(execFileSync('git', ['check-ignore', 'cloudflare'], { encoding: 'utf8' }).trim()).toBe('cloudflare');
+  });
+
   it('startet cloudflared nicht ohne Profil', () => {
     expect(compose({})).not.toContain('cloudflared');
   });
