@@ -10,3 +10,4 @@ tests/fixtures/kurse/
 test-results/
 playwright-report/
 .e2e*
+/cloudflare

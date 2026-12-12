@@ -21,7 +21,7 @@ Formate: MP4 mit H.264 (8 bit) oder HEVC und AAC-Ton. Danach in der App „Neu e
 
 Einrichtung in `~/videoportal` (`.env`, Rechte 600, Vorlage `.env.example`):
 
-1. Passwort setzen: `npm run password-hash` ausführen, die Ausgabe als `APP_PASSWORD_HASH` in `.env` eintragen.
+1. Passwort setzen: `npm run password-hash` im Dev-Checkout (`~/dev/videoportal`, nicht im Prod-Checkout) ausführen, die Ausgabe als `APP_PASSWORD_HASH` in `.env` eintragen.
 2. `SESSION_SECRET` und `MEDIA_SECRET` je mit `openssl rand -hex 32` erzeugen.
 3. Tunnel: `COMPOSE_PROFILES=tunnel` und `TUNNEL_TOKEN` in `.env`; Public Hostname im Cloudflare-Dashboard auf `http://web:80`.
 4. `docker compose up -d --build`

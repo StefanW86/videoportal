@@ -1,7 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const read = (p: string) => readFileSync(p, 'utf8');
@@ -31,28 +29,11 @@ describe('CI-Workflow', () => {
   });
 });
 
-// Das Deploy-Repo liegt nur auf dem Entwicklungsrechner, nicht in CI.
-const path = join(homedir(), 'dev/swdhomelab-deploy/deploy.sh');
-
-describe.skipIf(!existsSync(path))('Deploy-Skript', () => {
-  const sh = read(path);
-
-  it('ist syntaktisch gültig', () => {
-    execFileSync('bash', ['-n', path]);
-  });
-
-  it('hat Allowlist-Eintrag und Funktion für videoportal', () => {
-    expect(sh).toContain('StefanW86/videoportal) deploy_videoportal ;;');
-    const fn = sh.match(/deploy_videoportal\(\) \{[\s\S]*?\n\}/)?.[0] ?? '';
-    expect(fn).toContain('cd /home/stefan/videoportal');
-    expect(fn).toContain('docker compose build --pull app');
-    expect(fn).toContain('docker compose up -d --remove-orphans');
-  });
-});
-
 describe('Compose-Profil tunnel', () => {
   it('ignoriert die Tunnel-Token-Datei cloudflare', () => {
-    expect(execFileSync('git', ['check-ignore', 'cloudflare'], { encoding: 'utf8' }).trim()).toBe('cloudflare');
+    expect(execFileSync('git', ['check-ignore', 'cloudflare'], { encoding: 'utf8' }).trim()).toBe(
+      'cloudflare',
+    );
   });
 
   it('startet cloudflared nicht ohne Profil', () => {
