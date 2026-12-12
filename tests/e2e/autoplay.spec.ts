@@ -17,7 +17,11 @@ async function playToEnd(page: Page, id: string) {
     v.muted = true;
     if (v.readyState < 1)
       await new Promise((r) => v.addEventListener('loadedmetadata', r, { once: true }));
-    v.currentTime = v.duration - 0.5;
+    // Ein Start während des Sprungs lässt WebKit bei 1,5× gelegentlich am Videoende stehen.
+    await new Promise<void>((resolve) => {
+      v.addEventListener('seeked', () => resolve(), { once: true });
+      v.currentTime = v.duration - 0.5;
+    });
     await v.play();
   });
 }

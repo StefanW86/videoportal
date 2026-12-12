@@ -20,6 +20,15 @@ const play = (page: Page) =>
     return v.play();
   });
 const pause = (page: Page) => video(page).evaluate((v: HTMLVideoElement) => v.pause());
+const seek = (page: Page, to: number) =>
+  video(page).evaluate(
+    (v: HTMLVideoElement, at) =>
+      new Promise<void>((resolve) => {
+        v.addEventListener('seeked', () => resolve(), { once: true });
+        v.currentTime = at;
+      }),
+    to,
+  );
 async function playUntil(page: Page, seconds: number) {
   await play(page);
   await expect.poll(() => time(page)).toBeGreaterThanOrEqual(seconds);
@@ -47,9 +56,9 @@ test.describe('ipad-hoch', () => {
     page,
   }) => {
     await page.goto(`/video/${TEIL_1}`);
-    await playUntil(page, 2);
+    // Abspielen und Pausieren träfe nicht genau 2 s: ab 3 s startet der 8-s-Clip wieder bei 0.
     const saved = page.waitForResponse(isSave(2));
-    await pause(page);
+    await seek(page, 2);
     await saved;
 
     await page.goto('/');
