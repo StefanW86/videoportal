@@ -131,9 +131,9 @@
     "REQ-15"
    ],
    "model": "sonnet",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "eb33539",
+   "notes": "Entschieden: E2E pausiert bei ≈2 s (REQ-14 bei 8-s-Fixtures); „x von y“ zählt nur abspielbare. Fix: Gesehen aus im Player setzt currentTime=0. Low: app/api/watched/[videoId]/route.ts:10 akzeptiert nicht abspielbare Videos (Kapitelzähler app/kurs/[kursId]/page.tsx zählt watched ohne playable-Filter); tests/e2e/progress.spec.ts:104 prüft pagehide/sendBeacon nicht."
   },
   {
    "id": "T09",
