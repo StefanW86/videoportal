@@ -18,7 +18,14 @@ export function lockedFor(ip: string, now: number): number {
   return lockedUntil > now ? Math.ceil((lockedUntil - now) / 1000) : 0;
 }
 
+function dropExpired(now: number): void {
+  for (const [ip, e] of attempts) {
+    if ((e.lockedUntil ?? e.since + WINDOW) <= now) attempts.delete(ip);
+  }
+}
+
 export function recordFailure(ip: string, now: number): void {
+  dropExpired(now);
   const entry = attempts.get(ip);
   const current = entry && !entry.lockedUntil && entry.since + WINDOW > now ? entry : undefined;
   const failures = (current?.failures ?? 0) + 1;

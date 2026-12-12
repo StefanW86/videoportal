@@ -6,7 +6,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ videoId:
   const denied = requireSession(req);
   if (denied) return denied;
   const video = getVideo((await params).videoId);
-  if (!video) return Response.json({ error: 'Video nicht gefunden' }, { status: 404 });
+  if (!video?.playable) return Response.json({ error: 'Video nicht gefunden' }, { status: 404 });
 
   const body = (await req.json().catch(() => null)) as { watched?: unknown } | null;
   if (typeof body?.watched !== 'boolean') {

@@ -16,7 +16,8 @@ export function isFaststart(read: Reader, size: number): boolean {
       const large = read(pos + 8, 8);
       if (large.length < 8) return false;
       atomSize = Number(large.readBigUInt64BE(0));
-    } else if (atomSize === 0) return false;
+      if (atomSize < 16) return false;
+    } else if (atomSize < 8) return false;
     pos += atomSize;
   }
   return false;

@@ -73,7 +73,7 @@ export default async function CoursePage({ params }: { params: Promise<{ kursId:
           <section key={chapter.id}>
             <h3 className="mb-2 font-semibold">
               {chapter.nr !== null && `${chapter.nr} `}
-              {chapter.title} · {chapter.videos.filter((v) => v.watched).length}/
+              {chapter.title} · {chapter.videos.filter((v) => v.playable && v.watched).length}/
               {chapter.videos.filter((v) => v.playable).length}
             </h3>
             <div className="space-y-1">

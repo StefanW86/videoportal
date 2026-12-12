@@ -70,7 +70,7 @@ export function listCourses(db: DatabaseSync = getDb()): CourseSummary[] {
         (SELECT count(*) FROM video v JOIN chapter ch ON ch.id = v.chapter_id
           JOIN progress p ON p.rel_path = v.rel_path AND p.watched = 1 WHERE ch.course_id = c.id AND v.playable = 1) AS watched,
         (SELECT v.rel_path FROM video v JOIN chapter ch ON ch.id = v.chapter_id
-          WHERE ch.course_id = c.id AND v.playable = 1 ORDER BY ch.sort, v.sort LIMIT 1) AS coverRelPath
+          WHERE ch.course_id = c.id AND v.playable = 1 AND v.thumb_done = 1 ORDER BY ch.sort, v.sort LIMIT 1) AS coverRelPath
        FROM course c ORDER BY c.sort`,
     )
     .all() as CourseSummary[];

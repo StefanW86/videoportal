@@ -11,10 +11,12 @@ e2e_compose() {
 }
 
 free_ports() {
-  local used port found=()
+  local used port found=() low
+  # Unterhalb des ephemeren Bereichs, sonst kollidieren wir mit ausgehenden Verbindungen.
+  read -r low _ </proc/sys/net/ipv4/ip_local_port_range
   used=$(ss -ltnH | awk '{print $4}' | sed -E 's/.*:([0-9]+)$/\1/')
   while ((${#found[@]} < $1)); do
-    port=$((20000 + RANDOM % 40000))
+    port=$((10000 + RANDOM % (low - 10000)))
     if ! grep -qx "$port" <<<"$used" && [[ " ${found[*]} " != *" $port "* ]]; then
       found+=("$port")
     fi

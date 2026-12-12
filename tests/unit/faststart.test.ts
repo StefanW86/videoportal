@@ -28,8 +28,8 @@ const withSize = (size: number, largeSize?: bigint) => {
 };
 
 test.each([
-  ['64-bit-Größe 0', withSize(1, 0n)],
-  ['64-bit-Größe unter 16', withSize(1, 8n)],
+  ['64-bit-Größe 0', withSize(1, BigInt(0))],
+  ['64-bit-Größe unter 16', withSize(1, BigInt(8))],
   ['Größe unter 8', withSize(4)],
 ])('ungültige Atomgröße (%s) → false statt Endlosschleife', (_name, bad) => {
   expect(check(atom('ftyp'), bad, atom('moov'))).toBe(false);

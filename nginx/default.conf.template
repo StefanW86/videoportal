@@ -22,12 +22,13 @@ server {
 
     # secure_link prüft über $uri (dekodiert, normalisiert) – wie signMediaUrl; ohne Cookie (AirPlay).
     # try_files mit zwei Wurzeln: Remux-Kopie vor Original; ".." löst nginx schon im $uri auf.
-    location ~ ^/media/(?<rel>.+\.(?:mp4|m4v|mov))$ {
+    location ~* ^/media/(?<rel>.+\.(?:mp4|m4v|mov))$ {
         secure_link $arg_s,$arg_e;
         secure_link_md5 "$secure_link_expires$uri ${MEDIA_SECRET}";
         if ($secure_link = "") { return 403; }
         if ($secure_link = "0") { return 410; }
 
+        # types vergleicht die Endung ohne Rücksicht auf Groß-/Kleinschreibung (nginx lowercased sie).
         types {
             video/mp4 mp4 m4v;
             video/quicktime mov;

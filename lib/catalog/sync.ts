@@ -37,7 +37,14 @@ function entries(dir: string) {
   return readdirSync(dir)
     .filter((name) => !name.startsWith('.'))
     .sort(byName)
-    .map((name) => ({ name, full: path.join(dir, name), stat: statSync(path.join(dir, name)) }));
+    .flatMap((name) => {
+      const full = path.join(dir, name);
+      try {
+        return [{ name, full, stat: statSync(full) }];
+      } catch {
+        return []; // kaputter Symlink oder zwischenzeitlich gelöscht
+      }
+    });
 }
 
 function scanVideos(dir: string, relDir: string): ScannedVideo[] {
@@ -82,17 +89,20 @@ function scan(kurseDir: string): ScannedCourse[] {
 
 async function analyze(video: ScannedVideo): Promise<Analysis> {
   let result: ProbeResult | null = null;
+  let faststart = false;
   try {
     result = await probe(video.file);
+    faststart = hasFaststart(video.file);
   } catch {
-    // ffprobe-Fehler gilt als „Datei nicht lesbar“ (checkCompat)
+    // ffprobe- oder Lesefehler gilt als „Datei nicht lesbar“ (checkCompat)
+    result = null;
   }
   const compat = checkCompat(video.ext, result);
   return {
     duration: result?.duration ?? null,
     playable: compat.playable,
     reason: compat.reason,
-    needsRemux: compat.playable && (compat.needsRemux || !hasFaststart(video.file)),
+    needsRemux: compat.playable && (compat.needsRemux || !faststart),
     mime: compat.mime,
   };
 }
