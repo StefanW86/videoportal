@@ -147,9 +147,9 @@
     "REQ-16"
    ],
    "model": "sonnet",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "84d5e16",
+   "notes": "Review ohne Befunde, Overlay per Screenshot auf allen Geräten geprüft. Flake: scripts/e2e-lib.sh:17 free_ports wählt 20000–60000, überschneidet ephemeren Bereich → „address already in use“ (3× beobachtet); ipad-quer autoplay einmal Timeout."
   },
   {
    "id": "T10",
