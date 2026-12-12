@@ -13,7 +13,7 @@ Next.js 16 + `node:sqlite`, nginx liefert `/media` und `/thumbs` (signierte Link
 | Passwort-Hash                                   | `npm run password-hash`                           |
 
 - E2E: Compose-Stack je Gerät + Playwright-Browser per `run-server` im Docker (v1.66.0), Ports frei ermittelt durch `scripts/e2e.sh`; Server nie von Hand starten. ffmpeg auf dem Host nötig (Fixtures). E2E-Login: Testpasswort `e2e-passwort`, `storageState` je Gerät.
-- Vorschau: `HOST_PORT=<frei> docker compose --env-file .env.preview -p videoportal-preview-<branch> up -d` (`.env.preview` gitignored, Secrets + Hash) → `http://192.168.178.222:<port>`; Prod: `~/videoportal`, Port 8098 und `https://video.wendrich.online` (cloudflared, Profil `tunnel`). Repo öffentlich: keine Secrets committen.
+- Vorschau: `HOST_PORT=<frei> docker compose --env-file .env.preview -p videoportal-preview-<branch> up -d` (`.env.preview` gitignored, Secrets + Hash) → `http://192.168.178.222:<port>`; Prod: `~/videoportal`, Port 8098 (nginx 8080, LAN: echte Client-IP) und `https://video.wendrich.online` (cloudflared, Profil `tunnel`, → `http://web:80`, übernimmt `CF-Connecting-IP`). Repo öffentlich: keine Secrets committen.
 - Integration: main, merge
 - Nicht im Umfang: mehrere Nutzer, Transcoding, HLS, Upload, Desktop/Android, Dunkelmodus.
 - Akzeptierte Risiken: LAN per HTTP; Medien-Links 24 h ohne Cookie gültig (AirPlay); Login-Sperre nur im Speicher.

@@ -1,11 +1,26 @@
+map $http_x_forwarded_proto $forwarded_proto {
+    default $http_x_forwarded_proto;
+    '' $scheme;
+}
+
+# Port 80 ist nur im Compose-Netz erreichbar (cloudflared → http://web:80) und übernimmt
+# CF-Connecting-IP; Port 8080 ist der veröffentlichte LAN-Eingang, Client-Header zählen dort nicht.
+map "$server_port:$http_cf_connecting_ip" $client_ip {
+    "~^80:(?<cf>[^,\s]+)" $cf;
+    default $remote_addr;
+}
+
 server {
     listen 80;
+    listen 8080;
 
     location / {
         proxy_pass http://app:3000;
         proxy_http_version 1.1;
         proxy_set_header Host $http_host;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $client_ip;
+        proxy_set_header X-Forwarded-Proto $forwarded_proto;
+        proxy_set_header CF-Connecting-IP $client_ip;
+        proxy_set_header X-Real-IP $client_ip;
     }
 }

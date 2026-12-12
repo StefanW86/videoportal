@@ -17,7 +17,9 @@
     "e2e": "scripts/e2e.sh",
     "e2e:reset": "scripts/e2e-stacks.sh reset",
     "e2e:clean": "scripts/e2e-stacks.sh clean",
-    "check": "scripts/check.sh"
+    "check": "scripts/check.sh",
+    "password-hash": "node scripts/password-hash.ts",
+    "test:nginx": "tests/nginx/client-ip.sh"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
