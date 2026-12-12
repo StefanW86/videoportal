@@ -110,3 +110,26 @@ test('Unbekannter Kurs: 404-Seite mit Link zur Startseite', async ({ page }) => 
   await page.getByRole('link', { name: 'Zur Startseite' }).tap();
   await expect(page).toHaveURL('/');
 });
+
+test('Status-Abfrage scheitert: kein unbehandelter Fehler, Fortschrittsanzeige bleibt', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  let calls = 0;
+  await page.route('**/api/scan', (route) => {
+    if (route.request().method() !== 'GET') return route.continue();
+    calls += 1;
+    if (calls === 1) {
+      return route.fulfill({ json: { state: 'running', done: 1, total: 3 } });
+    }
+    if (calls === 2) return route.abort();
+    return route.fulfill({ status: 401, json: { error: 'unauthorized' } });
+  });
+  await page.goto('/');
+  await expect(page.getByText('Einlesen … 1/3')).toBeVisible();
+  await expect.poll(() => calls, { timeout: 10_000 }).toBeGreaterThanOrEqual(3);
+  await page.waitForTimeout(500);
+  expect(errors).toEqual([]);
+  await expect(page.getByText('Einlesen … 1/3')).toBeVisible();
+});

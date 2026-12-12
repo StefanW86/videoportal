@@ -46,6 +46,33 @@ test.describe('ipad-hoch', () => {
     await expect.poll(() => time(page)).toBeGreaterThan(t);
   });
 
+  test('„Abbrechen“ im Overlay hat Kontrast ≥ 4,5 : 1', async ({ page }) => {
+    await playToEnd(page, ENDE);
+    const ratio = await overlay(page)
+      .getByRole('button', { name: 'Abbrechen' })
+      .evaluate((el) => {
+        const rgb = (css: string) => {
+          const ctx = document.createElement('canvas').getContext('2d')!;
+          ctx.fillStyle = css;
+          ctx.fillRect(0, 0, 1, 1);
+          return Array.from(ctx.getImageData(0, 0, 1, 1).data.slice(0, 3));
+        };
+        const luminance = (css: string) => {
+          const [r, g, b] = rgb(css).map((c) => {
+            const v = c / 255;
+            return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const style = getComputedStyle(el);
+        const [a, b] = [luminance(style.color), luminance(style.backgroundColor)].sort(
+          (x, y) => y - x,
+        );
+        return (a + 0.05) / (b + 0.05);
+      });
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
+  });
+
   test('Abbrechen schließt das Overlay, nach 6 s noch auf „Ende“', async ({ page }) => {
     await playToEnd(page, ENDE);
     await overlay(page).getByRole('button', { name: 'Abbrechen' }).tap();

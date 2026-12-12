@@ -9,6 +9,8 @@ const OVERVIEW = idOf('01 Einstieg', '02 Überblick');
 const GREETING = idOf('01 Einstieg', '01 Begrüßung');
 const AC3 = idOf('02 Vertiefung', '03 Ton AC3');
 const BONUS = idOf('02 Vertiefung', 'Bonus');
+const KURZ = catalogId('02 Fortschritt/01 Kapitel/01 Teil 1.mp4');
+const KURZ_2 = catalogId('02 Fortschritt/01 Kapitel/02 Teil 2.mp4');
 
 // Gespeicherter Fortschritt würde Tests über Läufe und parallele Tests hinweg beeinflussen.
 test.beforeEach(async ({ page, request }) => {
@@ -85,6 +87,32 @@ test.describe('Wiedergabe', () => {
     expect(box.height).toBeGreaterThanOrEqual(44);
   });
 
+  test('Breadcrumb-Links und Schalter „Gesehen“ haben ≥ 44 × 44 px Tippfläche', async ({
+    page,
+  }) => {
+    const boxesOf = async (links: Locator) =>
+      Promise.all((await links.all()).map((link) => link.boundingBox()));
+    const crumbs = page.getByRole('navigation', { name: 'breadcrumb' }).getByRole('link');
+
+    await page.goto(`/kurs/${catalogId(BASE)}`);
+    const onCourse = await boxesOf(crumbs);
+    await page.goto(`/video/${LANG}`);
+    const onPlayer = await boxesOf(crumbs);
+    const watched = page.getByRole('switch', { name: 'Gesehen' });
+    const area = (await watched.boundingBox())!;
+    for (const box of [...onCourse, ...onPlayer, area]) {
+      expect(box!.width).toBeGreaterThanOrEqual(44);
+      expect(box!.height).toBeGreaterThanOrEqual(44);
+    }
+  });
+
+  test('+10 s auf dem 8-s-Video bleibt auf der Dauer begrenzt', async ({ page }) => {
+    await page.goto(`/video/${KURZ}`);
+    await page.getByRole('button', { name: '+10 s' }).tap();
+    await page.waitForTimeout(500);
+    expect(await time(page)).toBeCloseTo(8, 0);
+  });
+
   test('iPhone: +10 s und Tempo', async ({ page }) => {
     test.skip(!onDevice('iphone'));
     await page.goto(`/video/${LANG}`);
@@ -123,6 +151,39 @@ test.describe('ipad-hoch', () => {
     await seek(page, 5);
     await back.tap();
     expect(await time(page)).toBe(0);
+  });
+
+  test('Videowechsel speichert die Position nur unter der ID des alten Videos', async ({
+    page,
+  }) => {
+    await page.goto(`/video/${KURZ}`);
+    // Mit bekannter Dauer speichert der Cleanup; ohne den Eingriff maskiert das neue `src` den Fehler.
+    await video(page).evaluate((v) => Object.defineProperty(v, 'duration', { get: () => 8 }));
+    const posted: string[] = [];
+    page.on('request', (r) => {
+      if (r.method() === 'POST' && r.url().includes('/api/progress/')) posted.push(r.url());
+    });
+    await outlineRow(page, 'Teil 2').tap();
+    await expect(heading(page)).toHaveText('Teil 2');
+    await page.waitForTimeout(500);
+    expect(posted.filter((url) => url.includes(KURZ_2))).toEqual([]);
+    expect(posted.filter((url) => url.includes(KURZ)).length).toBeGreaterThan(0);
+  });
+
+  test('abgelehntes play() beim Videowechsel bleibt kein unbehandelter Fehler', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(`/video/${KURZ}`);
+    await video(page).evaluate((v: HTMLVideoElement) => {
+      Object.defineProperty(v, 'paused', { get: () => false });
+      v.play = () => Promise.reject(new Error('play abgelehnt'));
+    });
+    await outlineRow(page, 'Teil 2').tap();
+    await expect(heading(page)).toHaveText('Teil 2');
+    await page.waitForTimeout(500);
+    expect(errors).toEqual([]);
   });
 
   test.describe('Tempo', () => {
