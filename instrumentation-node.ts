@@ -1,5 +1,7 @@
 export function checkEnv() {
-  const missing = ['APP_PASSWORD_HASH', 'SESSION_SECRET'].filter((name) => !process.env[name]);
+  const missing = ['APP_PASSWORD_HASH', 'SESSION_SECRET', 'MEDIA_SECRET'].filter(
+    (name) => !process.env[name],
+  );
   if (!missing.length) return;
   console.error(
     `Videoportal startet nicht: ${missing.join(', ')} fehlt (siehe .env.example, Hash per npm run password-hash).`,
