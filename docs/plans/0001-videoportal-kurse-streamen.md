@@ -1,11 +1,11 @@
-# 0001 – Videoportal: Videokurse im LAN aufs iPad streamen
+# 0001 – Videoportal: Videokurse aufs iPad und iPhone streamen
 
 - **Status:** Accepted
-- **Date:** 2026-12-12
+- **Date:** 2026-12-12 (überarbeitet 2026-12-12: Cloudflare-Tunnel, Login, iPhone)
 - **Design:** keins (bewusst übersprungen: schlichtes, typisches Videoportal-Layout mit shadcn/ui, nur helles Theme)
 
 ## Intent
-Selbst gehostetes, schlankes Videoportal für eigene, mit FFmpeg erstellte Videokurse. Gestreamt wird nur im Heimnetz ans iPad (Safari), flüssig ohne Vorladen, mit AirPlay, Vollbild, Tempo und 10-s-Sprüngen. Nutzer ist Stefan allein.
+Selbst gehostetes, schlankes Videoportal für eigene, mit FFmpeg erstellte Videokurse. Gestreamt wird ans iPad und iPhone (Safari), im Heimnetz und per Cloudflare-Tunnel von unterwegs, flüssig ohne Vorladen, mit AirPlay, Vollbild, Tempo und 10-s-Sprüngen. Nutzer ist Stefan allein, geschützt durch ein Passwort.
 
 ## User stories
 1. Als Nutzer will ich alle Kurse mit Vorschaubild und Fortschritt sehen, damit ich weiß, wo ich stehe.
@@ -19,6 +19,7 @@ Selbst gehostetes, schlankes Videoportal für eigene, mit FFmpeg erstellte Video
 9. Als Nutzer will ich, dass ein Video ab 90 % als gesehen gilt und ich es manuell auf gesehen/ungesehen setzen kann.
 10. Als Nutzer will ich neue Kurse in den Ordner kopieren und per „Neu einlesen“ (oder Neustart) übernehmen, mit sichtbarem Status der Verarbeitung.
 11. Als Nutzer will ich erkennen, welche Videos Safari nicht abspielen kann und warum, damit ich sie selbst umwandle.
+12. Als Nutzer will ich mich einmal mit einem Passwort anmelden und ein Jahr angemeldet bleiben, damit niemand sonst über das Internet Zugriff hat.
 
 Randfälle:
 - Leerer/nicht gemounteter Kursordner → Hinweis mit erwartetem Mount-Pfad und Namenskonvention.
@@ -31,25 +32,28 @@ Randfälle:
 ## Goals
 - Wiedergabe startet sofort, Spulen lädt nur den benötigten Teil (HTTP-Range).
 - Einfache Pflege: Ordner kopieren, einlesen, fertig.
-- Touch-freundliche Bedienung auf dem iPad.
+- Touch-freundliche Bedienung auf iPad und iPhone.
+- Zugriff von unterwegs über `video.wendrich.online`, nur nach Login.
 
 ## Non-goals
-- Internetzugang, Cloudflare-Tunnel, HTTPS.
-- Login, mehrere Nutzer oder Profile.
+- Mehrere Nutzer, Profile, Benutzernamen.
 - Neukodierung (Transcoding) inkompatibler Videos.
 - HLS/adaptive Bitraten.
 - Upload oder Verwaltung von Dateien über die App.
 - Automatischer Dateisystem-Watcher oder periodischer Scan.
-- PWA, iPhone, Desktop, Android.
+- PWA, Desktop, Android.
 
 ## Anti-goals
 - Kein Mediacenter-Klon (Jellyfin/Plex) mit Metadaten-Scraping.
 - Der Kursordner wird nie verändert (read-only Mount).
 - Keine Wiedergabe, die das komplette Video vorab lädt.
+- Keine ungeschützt aus dem Internet erreichbaren Videos oder Aktionen.
 
 ## Platforms
-- **iPad, Safari** (aktuelles iPadOS), Hoch- und Querformat. Nur dafür wird gestaltet und getestet.
-- Auslieferung im LAN per `http://<server>:<port>`.
+- **iPad, Safari** (aktuelles iPadOS), Hoch- und Querformat.
+- **iPhone, Safari** (aktuelles iOS), Hochformat (Querformat nur über nativen Vollbild-Player).
+- Nur dafür wird gestaltet und getestet.
+- Zugriff im LAN per `http://<server>:8098` und per Cloudflare-Tunnel unter `https://video.wendrich.online`.
 
 ## Technology
 - **Frontend/Backend:** Next.js 16 (App Router), TypeScript, SQLite.
@@ -68,7 +72,8 @@ Randfälle:
 - Kursordner `/kurse` im Container (read-only), auf dem Host `./kurse` im Checkout (gitignored, wird angelegt); Cache (Remux, Thumbnails) und SQLite in eigenem Volume.
 - Struktur: `NN Kurs/NN Kapitel/NN Titel.mp4`. Nummernpräfix = Reihenfolge, Rest = Anzeigetitel.
 - Vorhandene Beispiel-Videos (H.264 High/AAC LC, 1080p, ~3,8 Mbit/s) haben den `moov`-Atom am Ende → Faststart-Remux ist praktisch relevant.
-- Betrieb nach Homelab-Muster (Skill `stefan-homelab:deploy-neue-app`): Dev `~/dev/videoportal`, Prod `~/videoportal`, Deploy über swdhomelab/deploy, Docker Compose – ohne cloudflared.
+- Betrieb nach Homelab-Muster (Skill `stefan-homelab:deploy-neue-app`): Dev `~/dev/videoportal`, Prod `~/videoportal` (Ordner existiert bereits), Deploy über swdhomelab/deploy, Docker Compose mit cloudflared. Repo `StefanW86/videoportal` öffentlich.
+- Tunnel-Token liefert der Nutzer (Datei `cloudflare` in `~/videoportal`), kommt als `TUNNEL_TOKEN` in die Prod-`.env`.
 
 ## Approaches considered
 - **Jellyfin** – fertig mit Streaming/AirPlay, aber kein Kurs→Kapitel→Video-Fluss und kein Kursfortschritt. Verworfen.
@@ -84,15 +89,16 @@ Randfälle:
 3. **Inkompatible Dateien anzeigen + Hinweis** (z. B. MKV, AC3-Ton) – ausgegraut mit konkretem Grund, keine Neukodierung. Kompatibel: MP4/M4V/MOV mit H.264 oder HEVC und AAC (genaue Liste: Builder anhand Safari-Unterstützung).
 4. **Pfad = Identität** – Fortschritt hängt am relativen Pfad; Umbenennen = neues Video, alter Fortschritt wird verworfen (Szenario „02 Alt.mp4 → 02 Neu.mp4“).
 5. **Scan beim Containerstart + Button „Neu einlesen“** – Verarbeitung im Hintergrund mit Statusanzeige; kein Watcher (Dateien könnten noch kopiert werden).
-6. **Ein Nutzer, kein Login** – ein gemeinsamer Fortschritt, nur LAN.
-7. **Nur iPad Safari**, keine PWA.
+6. **Ein Nutzer, Login nur mit Passwort** – ein gemeinsamer Fortschritt; Session 365 Tage; Sperre nach 5 Fehlversuchen für 15 min; gilt im LAN und über den Tunnel. Ursprünglich „kein Login, nur LAN“, geändert, weil der Tunnel das Portal öffentlich macht.
+7. **iPad und iPhone, Safari**, keine PWA. iPhone nachträglich ergänzt (Videos sollen auch dort laufen).
 8. **Player: native Controls + eigene Leiste** – native `<video controls>` für AirPlay, Vollbild, Schieber; darunter große Buttons −10 s, +10 s, Tempo (0,75/1/1,25/1,5/1,75/2×), Weiter.
 9. **Tempo global gemerkt**, auch beim Autoplay und neuen Videos.
 10. **Autoplay kursweit** über Kapitelgrenzen, mit 5-s-Countdown, abbrechbar; endet am letzten Video des Kurses.
 11. **Gesehen ab 90 %**, manuell umschaltbar; Fortschritt je Kapitel/Kurs; „Weiterschauen“ auf der Startseite; Öffnen eines Videos setzt an gespeicherter Position fort.
 12. **Vorschaubilder** je Video per ffmpeg beim Scan; Kursbild = Bild des ersten Videos.
 13. **Next.js 16 + SQLite, Tailwind + shadcn/ui** – auf Wunsch des Nutzers (vertraut), trotz Empfehlung Go + htmx.
-14. **Homelab-Deploy ohne Tunnel.**
+14. **Homelab-Deploy mit Cloudflare-Tunnel** unter `video.wendrich.online` (Public Hostname → `http://web:80`). Ursprünglich ohne Tunnel, vom Nutzer geändert.
+15. **Signierte, ablaufende Medien-Links** für Videos und Vorschaubilder statt Cookie-Prüfung, weil AirPlay-Empfänger (Apple TV) keine Cookies mitsenden.
 
 ## Glossary
 - **Kurs** – oberster Ordner `NN Name` im Kursordner.
@@ -106,6 +112,6 @@ Randfälle:
 - **Gesehen** – Video ≥ 90 % abgespielt oder manuell markiert.
 
 ## Left to the builder
-- Port und Host-Pfad des Kursordners (Vorschlag `~/videokurse`).
+- Port (gewählt: 8098); Kursordner auf dem Host `~/videoportal/kurse`.
 - Darstellung von Dateien/Ordnern ohne Nummernpräfix (sichtbar mit Hinweis, nicht still verwerfen).
 - Genaue Liste kompatibler Codecs/Container.

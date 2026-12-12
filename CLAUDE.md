@@ -1,18 +1,19 @@
 # Videoportal
 
-Next.js 16 + `node:sqlite`, nginx liefert `/media` und `/thumbs`. Nur iPad Safari, helles Theme, deutsch. Spec: `docs/specs/0001-videoportal-kurse-streamen.md`.
+Next.js 16 + `node:sqlite`, nginx liefert `/media` und `/thumbs` (signierte Links, `secure_link`). Passwort-Login (`proxy.ts` + `requireSession`). iPad (hoch/quer) und iPhone (hoch), Safari, helles Theme, deutsch. Spec: `docs/specs/0001-videoportal-kurse-streamen.md`.
 
 | Zweck | Befehl |
 |---|---|
 | Dev (3240, ohne Videos) | `npm run dev` |
 | Tests / Lint / Typecheck | `npm test` / `npm run lint` / `npm run typecheck` |
 | Build für E2E (nur nach Produktivcode-Änderung) | `npm run e2e:build` |
-| E2E (Geräte `ipad-hoch`, `ipad-quer`) | `npm run e2e [-- --project=ipad-hoch <datei>]` |
+| E2E (Geräte `ipad-hoch`, `ipad-quer`, `iphone`) | `npm run e2e [-- --project=ipad-hoch <datei>]` |
 | E2E-DB zurücksetzen / Branch abräumen | `npm run e2e:reset` / `npm run e2e:clean` |
 | Alles prüfen | `npm run check` |
+| Passwort-Hash | `npm run password-hash` |
 
-- E2E: Compose-Stack je Gerät + Playwright-Browser per `run-server` im Docker (v1.66.0), Ports frei ermittelt durch `scripts/e2e.sh`; Server nie von Hand starten. ffmpeg auf dem Host nötig (Fixtures).
-- Vorschau: `HOST_PORT=<frei> docker compose -p videoportal-preview-<branch> up -d` → `http://192.168.178.222:<port>`; Prod: `~/videoportal`, Port 8098.
+- E2E: Compose-Stack je Gerät + Playwright-Browser per `run-server` im Docker (v1.66.0), Ports frei ermittelt durch `scripts/e2e.sh`; Server nie von Hand starten. ffmpeg auf dem Host nötig (Fixtures). E2E-Login: Testpasswort `e2e-passwort`, `storageState` je Gerät.
+- Vorschau: `HOST_PORT=<frei> docker compose --env-file .env.preview -p videoportal-preview-<branch> up -d` (`.env.preview` gitignored, Secrets + Hash) → `http://192.168.178.222:<port>`; Prod: `~/videoportal`, Port 8098 und `https://video.wendrich.online` (cloudflared, Profil `tunnel`). Repo öffentlich: keine Secrets committen.
 - Integration: main, merge
-- Nicht im Umfang: Login, Internet/HTTPS, Transcoding, HLS, Upload, andere Geräte, Dunkelmodus.
-- Akzeptierte Risiken: kein Login, nur LAN per HTTP.
+- Nicht im Umfang: mehrere Nutzer, Transcoding, HLS, Upload, Desktop/Android, Dunkelmodus.
+- Akzeptierte Risiken: LAN per HTTP; Medien-Links 24 h ohne Cookie gültig (AirPlay); Login-Sperre nur im Speicher.
