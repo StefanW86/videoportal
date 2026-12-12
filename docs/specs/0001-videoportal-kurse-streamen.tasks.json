@@ -28,9 +28,9 @@
     "REQ-19"
    ],
    "model": "opus",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "dd98c0a",
+   "notes": "Review-Fixes: parallele Sperre, Steuerzeichen in next, MEDIA_SECRET-Pflicht, Client-IP per Eingangsport (nginx 80 = Tunnel, 8080 = LAN, HOST_PORT→8080). Low: nginx/default.conf.template:1 X-Forwarded-Proto wird auf 8080 vom Client übernommen (nur eigenes Cookie betroffen). T10: cloudflared → http://web:80."
   },
   {
    "id": "T03",
@@ -46,9 +46,9 @@
     "REQ-06"
    ],
    "model": "sonnet",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "8793c0f",
+   "notes": "syncCatalog async; queries mit optionalem db-Parameter."
   },
   {
    "id": "T04",
