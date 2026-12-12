@@ -92,7 +92,8 @@ test.describe('Wiedergabe', () => {
   }) => {
     const boxesOf = async (links: Locator) =>
       Promise.all((await links.all()).map((link) => link.boundingBox()));
-    const crumbs = page.getByRole('navigation', { name: 'breadcrumb' }).getByRole('link');
+    // Ohne die aktuelle Seite (BreadcrumbPage hat ebenfalls role=link, ist aber nicht bedienbar).
+    const crumbs = page.getByRole('navigation', { name: 'breadcrumb' }).locator('a');
 
     await page.goto(`/kurs/${catalogId(BASE)}`);
     const onCourse = await boxesOf(crumbs);

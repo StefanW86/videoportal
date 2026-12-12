@@ -64,7 +64,12 @@ export function PlayerBar({
         </SelectContent>
       </Select>
       <Label className="min-h-11 gap-2">
-        <Switch checked={watched} onCheckedChange={onWatched} />
+        <Switch
+          checked={watched}
+          onCheckedChange={onWatched}
+          // Transparenter Rand vergrößert die Tippfläche auf 44 px, die Spur bleibt 32 × 18.
+          className="box-content border-x-[6px] border-y-[14px] bg-clip-padding"
+        />
         Gesehen
       </Label>
       <Button

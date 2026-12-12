@@ -7,6 +7,9 @@ import { nextPlayableAfter } from '@/lib/catalog/next';
 import { isWatchedAt, startPosition } from '@/lib/progress';
 import type { PlayerVideo } from './Player';
 
+// WebKit setzt bei preload="metadata" einen Sprung exakt ans Ende auf 0 zurück.
+const END_MARGIN = 0.1;
+
 type Progress = Pick<PlayerVideo, 'position' | 'watched'>;
 
 /** Zustand und Ereignisse des Players an einer Stelle: Quellwechsel, Sprünge, Tempo. */
@@ -44,7 +47,8 @@ export function usePlayer({
     const video = videoRef.current;
     if (!video || resumeAfterLoad.current === null) return;
     video.load();
-    if (resumeAfterLoad.current) void video.play();
+    // Eine Ablehnung (z. B. Autoplay-Sperre) lässt das Video pausiert; der Nutzer startet es selbst.
+    if (resumeAfterLoad.current) video.play().catch(() => {});
     resumeAfterLoad.current = null;
   }, [currentId, videoRef]);
 
@@ -86,12 +90,16 @@ export function usePlayer({
   const saveWhilePlaying = useEffectEvent((video: HTMLVideoElement) => {
     if (!video.paused) save(video, currentId);
   });
-  const saveOnLeave = useEffectEvent((video: HTMLVideoElement) => save(video, currentId, true));
+  const saveOnLeave = useEffectEvent((video: HTMLVideoElement, id: string) =>
+    save(video, id, true),
+  );
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+    // Beim Videowechsel läuft der Cleanup erst, wenn `currentId` schon die neue ID ist.
+    const id = currentId;
     const timer = setInterval(() => saveWhilePlaying(video), 5000);
-    const leave = () => saveOnLeave(video);
+    const leave = () => saveOnLeave(video, id);
     window.addEventListener('pagehide', leave);
     return () => {
       clearInterval(timer);
@@ -128,7 +136,7 @@ export function usePlayer({
     if (!video) return;
     video.currentTime = Math.max(
       0,
-      Math.min(video.currentTime + seconds, video.duration || Infinity),
+      Math.min(video.currentTime + seconds, (video.duration || Infinity) - END_MARGIN),
     );
   }
 

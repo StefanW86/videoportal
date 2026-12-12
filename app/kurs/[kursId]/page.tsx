@@ -4,6 +4,7 @@ import { Header } from '@/components/Header';
 import { WatchedToggle } from '@/components/WatchedToggle';
 import { Thumb } from '@/components/Thumb';
 import { VideoRow } from '@/components/VideoRow';
+import { breadcrumbLinkClass } from '@/components/breadcrumbLink';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -40,7 +41,7 @@ export default async function CoursePage({ params }: { params: Promise<{ kursId:
         <BreadcrumbList>
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
-              <Link href="/" className="inline-flex min-h-11 items-center">
+              <Link href="/" className={breadcrumbLinkClass}>
                 Kurse
               </Link>
             </BreadcrumbLink>

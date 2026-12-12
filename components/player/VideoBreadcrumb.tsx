@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { breadcrumbLinkClass } from '@/components/breadcrumbLink';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -25,7 +26,7 @@ export function VideoBreadcrumb({
       <BreadcrumbList>
         <BreadcrumbItem>
           <BreadcrumbLink asChild>
-            <Link href="/" onClick={onLeave} className="inline-flex min-h-11 items-center">
+            <Link href="/" onClick={onLeave} className={breadcrumbLinkClass}>
               Kurse
             </Link>
           </BreadcrumbLink>
@@ -33,11 +34,7 @@ export function VideoBreadcrumb({
         <BreadcrumbSeparator />
         <BreadcrumbItem>
           <BreadcrumbLink asChild>
-            <Link
-              href={`/kurs/${courseId}`}
-              onClick={onLeave}
-              className="inline-flex min-h-11 items-center"
-            >
+            <Link href={`/kurs/${courseId}`} onClick={onLeave} className={breadcrumbLinkClass}>
               {courseTitle}
             </Link>
           </BreadcrumbLink>
