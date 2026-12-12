@@ -97,9 +97,9 @@
     "REQ-19"
    ],
    "model": "sonnet",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "5802276",
+   "notes": "Fix: Kursraster min-[600px]:2 / min-[900px]:3 Spalten (für Weiterschauen in T08 übernehmen). Low: tests/e2e/browse.spec.ts:24 Heading-Level nach Test-Commit auf 2 geändert (h1 im Header). E2E-Lauf einmal an belegtem Host-Port gescheitert (Abschluss beobachten)."
   },
   {
    "id": "T07",
