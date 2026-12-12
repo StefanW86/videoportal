@@ -26,6 +26,8 @@ export function usePlayer({
   const [rate, setRate] = useState(initialRate);
   // Seit dem Laden der Seite geänderter Fortschritt, damit Outline und Fortsetzen aktuell bleiben.
   const [changes, setChanges] = useState<Record<string, Progress>>({});
+  // Videoende erreicht: Overlay mit Countdown bzw. Kursende wird gezeigt.
+  const [ended, setEnded] = useState(false);
   const saveFailed = useRef(false);
   const videos = loaded.map((v) => ({ ...v, ...changes[v.id] }));
   const current = videos.find((v) => v.id === currentId)!;
@@ -111,10 +113,12 @@ export function usePlayer({
   // Die Metadaten können vor der Hydration geladen sein; dann kommt kein `loadedmetadata` mehr.
   useEffect(() => resumeOnMount(), []);
 
-  function select(id: string) {
+  /** `play`: auch starten, wenn das Element pausiert ist (am Videoende). */
+  function select(id: string, play = false) {
     if (id === currentId) return;
     saveCurrent();
-    resumeAfterLoad.current = !!videoRef.current && !videoRef.current.paused;
+    resumeAfterLoad.current = play || (!!videoRef.current && !videoRef.current.paused);
+    setEnded(false);
     setCurrentId(id);
     window.history.replaceState(null, '', `/video/${id}`);
   }
@@ -160,6 +164,10 @@ export function usePlayer({
     saveCurrent,
     skip,
     selectNext: () => next && select(next.id),
+    next,
+    ended,
+    playNext: () => next && select(next.id, true),
+    cancelEnded: () => setEnded(false),
     changeRate,
     changeWatched,
     videoProps: {
@@ -167,6 +175,9 @@ export function usePlayer({
         applyRate();
         resume();
       },
+      onEnded: () => setEnded(true),
+      onPlay: () => setEnded(false),
+      onSeeking: () => setEnded(false),
       onPause: saveCurrent,
       onSeeked: saveCurrent,
     },

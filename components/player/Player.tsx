@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
+import { AutoplayOverlay } from './AutoplayOverlay';
 import { CourseOutline } from './CourseOutline';
 import { PlayerBar } from './PlayerBar';
 import { usePlayer } from './usePlayer';
@@ -27,16 +28,26 @@ export function Player(props: { videos: PlayerVideo[]; initialId: string; initia
             <h2 className="text-xl font-semibold">{current.title}</h2>
             <p className="text-sm text-muted-foreground">{current.chapterTitle}</p>
           </div>
-          <video
-            ref={videoRef}
-            controls
-            playsInline
-            preload="metadata"
-            {...{ 'x-webkit-airplay': 'allow' }}
-            src={current.src ?? undefined}
-            className="aspect-video w-full rounded-lg bg-black"
-            {...player.videoProps}
-          />
+          <div className="relative">
+            <video
+              ref={videoRef}
+              controls
+              playsInline
+              preload="metadata"
+              {...{ 'x-webkit-airplay': 'allow' }}
+              src={current.src ?? undefined}
+              className="aspect-video w-full rounded-lg bg-black"
+              {...player.videoProps}
+            />
+            {player.ended && (
+              <AutoplayOverlay
+                next={player.next}
+                courseId={current.courseId}
+                onPlay={player.playNext}
+                onCancel={player.cancelEnded}
+              />
+            )}
+          </div>
           <PlayerBar
             rate={player.rate}
             watched={current.watched}

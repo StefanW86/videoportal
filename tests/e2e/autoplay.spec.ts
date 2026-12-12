@@ -8,7 +8,7 @@ const ANFANG = catalogId('03 Autoplay/02 B/01 Anfang.mp4');
 const video = (page: Page) => page.locator('video');
 const time = (page: Page) => video(page).evaluate((v: HTMLVideoElement) => v.currentTime);
 const rateOf = (page: Page) => video(page).evaluate((v: HTMLVideoElement) => v.playbackRate);
-const overlay = (page: Page) => page.getByRole('alert');
+const overlay = (page: Page) => page.locator('[data-slot="alert"]');
 
 /** Video stumm abspielen und kurz vor das Ende springen. */
 async function playToEnd(page: Page, id: string) {
