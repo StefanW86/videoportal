@@ -150,6 +150,10 @@ test('ipad-quer: „Gesehen“ im Player aus nach Ansehen: Position 0, nicht in 
   const ended = page.waitForResponse(isSave(7.5));
   await play(page);
   await ended;
+  // Ein Save kurz vor dem Ende erfüllt isSave(7.5) schon; erst am echten Ende steht das Element still.
+  await expect
+    .poll(() => page.locator('video').evaluate((v: HTMLVideoElement) => v.ended))
+    .toBe(true);
   const watched = page.getByRole('switch', { name: 'Gesehen' });
   await expect(watched).toBeChecked();
 
@@ -157,6 +161,9 @@ test('ipad-quer: „Gesehen“ im Player aus nach Ansehen: Position 0, nicht in 
   await watched.tap();
   await saved;
   await expect(watched).not.toBeChecked();
+  await expect
+    .poll(() => page.locator('video').evaluate((v: HTMLVideoElement) => [v.paused, v.currentTime]))
+    .toEqual([true, 0]);
 
   await page
     .getByRole('navigation', { name: 'breadcrumb' })
