@@ -43,7 +43,10 @@ test('Kursraster: 2 Spalten iPad hoch, 3 iPad quer, 1 iPhone', async ({ page }) 
   const columns = await page
     .locator('[data-slot="card"]')
     .first()
-    .evaluate((el) => getComputedStyle(el.parentElement!).gridTemplateColumns.split(' ').length);
+    .evaluate(
+      (el) =>
+        getComputedStyle(el.closest('a')!.parentElement!).gridTemplateColumns.split(' ').length,
+    );
   expect(columns).toBe(expected);
 });
 

@@ -18,7 +18,7 @@ export function CourseGrid({ courses, now }: { courses: CourseSummary[]; now: nu
     );
   }
   return (
-    <div className="grid grid-cols-1 gap-4 pb-6 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 pb-6 min-[600px]:grid-cols-2 min-[900px]:grid-cols-3">
       {courses.map((c) => (
         <CourseCard
           key={c.id}
