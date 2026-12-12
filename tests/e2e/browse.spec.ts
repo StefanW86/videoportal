@@ -37,6 +37,16 @@ test('iPhone: Kursraster einspaltig, Menü startet Einlesen', async ({ page }) =
   await expect(page.getByText(/Einlesen|Zuletzt eingelesen/)).toBeVisible();
 });
 
+test('Kursraster: 2 Spalten iPad hoch, 3 iPad quer, 1 iPhone', async ({ page }) => {
+  const expected = { 'ipad-hoch': 2, 'ipad-quer': 3, iphone: 1 }[test.info().project.name]!;
+  await page.goto('/');
+  const columns = await page
+    .locator('[data-slot="card"]')
+    .first()
+    .evaluate((el) => getComputedStyle(el.parentElement!).gridTemplateColumns.split(' ').length);
+  expect(columns).toBe(expected);
+});
+
 test('Kursseite: Kapitel, Reihenfolge, Dauer, nicht abspielbar, ohne Nummer, Tap öffnet Video', async ({
   page,
 }) => {
