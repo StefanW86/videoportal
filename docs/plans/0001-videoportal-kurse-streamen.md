@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-12
+- **Design:** keins (bewusst übersprungen: schlichtes, typisches Videoportal-Layout mit shadcn/ui, nur helles Theme)
 
 ## Intent
 Selbst gehostetes, schlankes Videoportal für eigene, mit FFmpeg erstellte Videokurse. Gestreamt wird nur im Heimnetz ans iPad (Safari), flüssig ohne Vorladen, mit AirPlay, Vollbild, Tempo und 10-s-Sprüngen. Nutzer ist Stefan allein.
@@ -64,7 +65,7 @@ Randfälle:
 - **Seiten:** Kursübersicht (mit „Weiterschauen“) → Kurs (Kapitel + Videos) → Player.
 
 ## Constraints
-- Kursordner read-only in den Container gemountet; Cache (Remux, Thumbnails) und SQLite in eigenem Volume.
+- Kursordner `/kurse` im Container (read-only), auf dem Host `./kurse` im Checkout (gitignored, wird angelegt); Cache (Remux, Thumbnails) und SQLite in eigenem Volume.
 - Struktur: `NN Kurs/NN Kapitel/NN Titel.mp4`. Nummernpräfix = Reihenfolge, Rest = Anzeigetitel.
 - Vorhandene Beispiel-Videos (H.264 High/AAC LC, 1080p, ~3,8 Mbit/s) haben den `moov`-Atom am Ende → Faststart-Remux ist praktisch relevant.
 - Betrieb nach Homelab-Muster (Skill `stefan-homelab:deploy-neue-app`): Dev `~/dev/videoportal`, Prod `~/videoportal`, Deploy über swdhomelab/deploy, Docker Compose – ohne cloudflared.

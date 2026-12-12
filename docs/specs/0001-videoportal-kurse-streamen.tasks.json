@@ -1,0 +1,11 @@
+{"spec": "docs/specs/0001-videoportal-kurse-streamen.md", "mode": "large", "tasks": [
+  {"id": "T01", "title": "Fundament: Projekt, DB-Schema, Compose (app+nginx), Test-Infrastruktur", "dependsOn": [], "requirements": ["REQ-17", "REQ-19"], "model": "opus", "status": "todo", "commit": null, "notes": ""},
+  {"id": "T02", "title": "Katalog einlesen: Namen, Kompatibilität, Faststart-Erkennung, DB-Abgleich", "dependsOn": ["T01"], "requirements": ["REQ-01", "REQ-02", "REQ-03", "REQ-04", "REQ-06"], "model": "sonnet", "status": "todo", "commit": null, "notes": ""},
+  {"id": "T03", "title": "Scan-Job: Remux, Vorschaubilder, Start beim Boot, Scan-API", "dependsOn": ["T02"], "requirements": ["REQ-04", "REQ-05", "REQ-06"], "model": "opus", "status": "todo", "commit": null, "notes": ""},
+  {"id": "T04", "title": "nginx-Auslieferung von Videos und Vorschaubildern", "dependsOn": ["T01"], "requirements": ["REQ-08"], "model": "sonnet", "status": "todo", "commit": null, "notes": ""},
+  {"id": "T05", "title": "Startseite und Kursseite inkl. Scan-Button", "dependsOn": ["T03", "T04"], "requirements": ["REQ-07", "REQ-09", "REQ-10", "REQ-19"], "model": "sonnet", "status": "todo", "commit": null, "notes": ""},
+  {"id": "T06", "title": "Player: Seite, Leiste (±10 s, Tempo, Weiter), Kursinhalt, Quelltausch", "dependsOn": ["T05"], "requirements": ["REQ-11", "REQ-12", "REQ-13", "REQ-19"], "model": "sonnet", "status": "todo", "commit": null, "notes": ""},
+  {"id": "T07", "title": "Fortschritt: Position, Gesehen, Weiterschauen, Fortsetzen", "dependsOn": ["T06"], "requirements": ["REQ-09", "REQ-10", "REQ-14", "REQ-15"], "model": "sonnet", "status": "todo", "commit": null, "notes": ""},
+  {"id": "T08", "title": "Autoplay mit Countdown", "dependsOn": ["T07"], "requirements": ["REQ-12", "REQ-13", "REQ-16"], "model": "sonnet", "status": "todo", "commit": null, "notes": ""},
+  {"id": "T09", "title": "CI und Deploy (Homelab, Port 8098)", "dependsOn": ["T01"], "requirements": ["REQ-17", "REQ-18"], "model": "sonnet", "status": "todo", "commit": null, "notes": ""}
+], "closing": {"status": "todo", "notes": ""}}
