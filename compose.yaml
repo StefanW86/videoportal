@@ -43,5 +43,16 @@ services:
       app:
         condition: service_healthy
 
+  # Nur Prod (COMPOSE_PROFILES=tunnel); Public Hostname im Dashboard -> http://web:80
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: [tunnel]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    restart: unless-stopped
+    depends_on:
+      - web
+
 volumes:
   data:

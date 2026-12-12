@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -8,7 +8,7 @@ const read = (p: string) => readFileSync(p, 'utf8');
 const compose = (env: Record<string, string>) =>
   execFileSync('docker', ['compose', 'config', '--services'], {
     encoding: 'utf8',
-    env: { PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '', ...env },
+    env: { ...process.env, COMPOSE_PROFILES: '', ...env },
   })
     .split('\n')
     .filter(Boolean);
@@ -31,8 +31,10 @@ describe('CI-Workflow', () => {
   });
 });
 
-describe('Deploy-Skript', () => {
-  const path = join(homedir(), 'swdhomelab-deploy/deploy.sh');
+// Das Deploy-Repo liegt nur auf dem Entwicklungsrechner, nicht in CI.
+const path = join(homedir(), 'dev/swdhomelab-deploy/deploy.sh');
+
+describe.skipIf(!existsSync(path))('Deploy-Skript', () => {
   const sh = read(path);
 
   it('ist syntaktisch gültig', () => {
