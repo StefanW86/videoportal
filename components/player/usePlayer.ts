@@ -142,6 +142,8 @@ export function usePlayer({
   }
 
   async function changeWatched(watched: boolean) {
+    // Sonst speichert das Element später seine alte Position und macht „ungesehen“ rückgängig.
+    if (!watched && videoRef.current) videoRef.current.currentTime = 0;
     setChanges((c) => ({
       ...c,
       [currentId]: { watched, position: watched ? current.position : 0 },
