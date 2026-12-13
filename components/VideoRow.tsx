@@ -123,5 +123,7 @@ export function VideoRow({ video, thumbSrc, compact, current, action, onSelect }
 
 /** Gruppierte Glasliste mit Trennlinien. */
 export function VideoList({ children }: { children: ReactNode }) {
-  return <div className="glass divide-y divide-border overflow-hidden rounded-2xl">{children}</div>;
+  return (
+    <div className="glass divide-y divide-border overflow-hidden rounded-[16px]">{children}</div>
+  );
 }

@@ -48,7 +48,7 @@
 }
 
 :root {
-  --radius: 1rem;
+  --radius: 0.625rem;
   --background: #f2f4f9;
   --foreground: #0e1525;
   --card: rgb(255 255 255 / 0.7);

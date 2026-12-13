@@ -22,7 +22,7 @@ export function CourseCard({ id, title, total, watched, started, thumbSrc }: Cou
   return (
     <Link
       href={`/kurs/${id}`}
-      className="block rounded-3xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="block rounded-[24px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
       <Card className="gap-0 p-2 transition-shadow hover:shadow-lg">
         <div className="relative">
