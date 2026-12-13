@@ -140,3 +140,25 @@ test('continueWatching: begonnene, nicht gesehene, nicht abspielbare ausgenommen
   ]);
   expect(continueWatching(2, db)).toHaveLength(2);
 });
+
+test('continueWatching: liefert updatedAt', () => {
+  db.prepare(
+    'INSERT INTO progress (rel_path, position, watched, updated_at) VALUES (?, 3, 0, 1234)',
+  ).run(rel(GRUNDLAGEN, '01 Einstieg', '01 Begrüßung.mp4'));
+  expect(continueWatching(3, db)[0].updatedAt).toBe(1234);
+});
+
+test('listCourses: started erst bei Position oder gesehen eines abspielbaren Videos', () => {
+  const started = () => listCourses(db).map((c) => c.started);
+  expect(started()).toEqual([false, false]);
+
+  db.prepare(
+    'INSERT INTO progress (rel_path, position, watched, updated_at) VALUES (?, 5, 0, 1)',
+  ).run(rel(GRUNDLAGEN, '02 Vertiefung', '03 Ton AC3.mp4'));
+  expect(started()).toEqual([false, false]);
+
+  db.prepare(
+    'INSERT INTO progress (rel_path, position, watched, updated_at) VALUES (?, 0, 1, 1)',
+  ).run(rel('02 Fortschritt', '01 Kapitel', '02 Teil 2.mp4'));
+  expect(started()).toEqual([false, true]);
+});
