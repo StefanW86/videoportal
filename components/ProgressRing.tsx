@@ -1,8 +1,6 @@
 import { Check } from 'lucide-react';
+import { RingArc } from '@/components/RingArc';
 import { cn } from '@/lib/utils';
-
-const R = 18;
-const C = 2 * Math.PI * R;
 
 /** Fortschrittsring 42 px; vollständig: grüner Ring mit Haken. */
 export function ProgressRing({ value, className }: { value: number; className?: string }) {
@@ -17,20 +15,12 @@ export function ProgressRing({ value, className }: { value: number; className?: 
       aria-label={`${pct} % gesehen`}
       className={cn('relative grid size-[42px] shrink-0 place-items-center', className)}
     >
-      <svg viewBox="0 0 42 42" className="absolute inset-0 -rotate-90">
-        <circle cx="21" cy="21" r={R} fill="white" strokeWidth="4" className="stroke-primary/15" />
-        <circle
-          cx="21"
-          cy="21"
-          r={R}
-          fill="none"
-          strokeWidth="4"
-          strokeLinecap="round"
-          strokeDasharray={C}
-          strokeDashoffset={C * (1 - Math.min(pct, 100) / 100)}
-          className={done ? 'stroke-done' : 'stroke-primary'}
-        />
-      </svg>
+      <RingArc
+        fraction={pct / 100}
+        fill="white"
+        trackClass="stroke-primary/15"
+        arcClass={done ? 'stroke-done' : 'stroke-primary'}
+      />
       {done ? (
         <Check className="relative size-4 text-done" strokeWidth={3} />
       ) : (

@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { type APIRequestContext, type Page } from '@playwright/test';
+import { expect, onDevice, test } from './helpers';
 import { catalogId } from '../../lib/catalog/ids';
 
 // Videos, die keine andere Spec-Datei abspielt.
@@ -6,7 +7,6 @@ const BEGUN = [
   catalogId('01 Grundlagen/01 Einstieg/02 Überblick.mp4'),
   catalogId('01 Grundlagen/02 Vertiefung/02 Ohne Faststart.mp4'),
 ];
-const onDevice = (name: string) => test.info().project.name.startsWith(name);
 const isPad = () => !onDevice('iphone');
 const section = (page: Page) => page.getByRole('region', { name: 'Weiterschauen' });
 const setPositions = (request: APIRequestContext, position: number) =>
@@ -16,9 +16,6 @@ const setPositions = (request: APIRequestContext, position: number) =>
 
 test.beforeEach(({ request }) => setPositions(request, 4));
 test.afterAll(({ request }) => setPositions(request, 0));
-
-// Speichern beim Verlassen einer Videoseite noch im Test abschließen.
-test.afterEach(({ page }) => page.goto('about:blank', { waitUntil: 'networkidle' }));
 
 test('Hero: zuletzt gesehen „Heute“, iPad „Fortsetzen bei“, Tap auf den Text öffnet das Video', async ({
   page,

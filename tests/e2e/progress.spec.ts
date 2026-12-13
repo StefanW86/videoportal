@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { type APIRequestContext, type Page } from '@playwright/test';
+import { expect, test } from './helpers';
 import { catalogId } from '../../lib/catalog/ids';
 
 const onDevice = (name: string) => test.info().project.name === name;
@@ -43,9 +44,6 @@ test.beforeEach(async ({ request }) => {
     await request.put(`/api/watched/${id}`, { data: { watched: false } });
   }
 });
-// Speichern beim Verlassen noch im Test abschließen, sonst überschreibt es das Zurücksetzen des nächsten Tests.
-test.afterEach(({ page }) => page.goto('about:blank', { waitUntil: 'networkidle' }));
-
 test.afterAll(async ({ request }) => {
   for (const id of [TEIL_1, TEIL_2, TEIL_3, TEIL_4]) {
     await request.put(`/api/watched/${id}`, { data: { watched: false } });

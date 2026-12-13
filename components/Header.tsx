@@ -4,7 +4,7 @@ import { LogOut, Menu, Play, RefreshCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { ScanStatus } from '@/components/ScanStatus';
-import { useScan } from '@/components/useScan';
+import { startScan, useScan } from '@/components/useScan';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -29,7 +29,7 @@ export function Brand({ className }: { className?: string }) {
 /** Glasleiste; `children` ersetzt Logo und Titel (z. B. Breadcrumb). */
 export function Header({ children }: { children?: ReactNode }) {
   const router = useRouter();
-  const { status, running, start } = useScan();
+  const { status, running } = useScan();
 
   async function logout() {
     await fetch('/api/logout', { method: 'POST' });
@@ -50,7 +50,7 @@ export function Header({ children }: { children?: ReactNode }) {
         <Button
           variant="ghost"
           disabled={running}
-          onClick={start}
+          onClick={startScan}
           className="h-11 bg-white/60 px-4 max-sm:hidden sm:ml-auto"
         >
           <RefreshCw />
@@ -71,7 +71,7 @@ export function Header({ children }: { children?: ReactNode }) {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem disabled={running} onSelect={start}>
+            <DropdownMenuItem disabled={running} onSelect={startScan}>
               <RefreshCw />
               Neu einlesen
             </DropdownMenuItem>

@@ -2,9 +2,9 @@ import { Ban, Play } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Thumb } from '@/components/Thumb';
+import { ThumbProgress } from '@/components/ThumbProgress';
 import { WatchedCircle } from '@/components/WatchedCircle';
 import { Badge } from '@/components/ui/badge';
-import { Progress } from '@/components/ui/progress';
 import type { VideoItem } from '@/lib/catalog/queries';
 import { formatDuration } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -26,7 +26,10 @@ type VideoRowProps = {
 
 /** Zeile einer gruppierten Glasliste (`VideoList`). */
 export function VideoRow({ video, thumbSrc, compact, current, action, onSelect }: VideoRowProps) {
-  const begun = video.position > 0 && !video.watched && video.duration !== null;
+  const left =
+    video.position > 0 && !video.watched && video.duration !== null
+      ? video.duration - video.position
+      : null;
   const content = (
     <>
       <div
@@ -42,10 +45,11 @@ export function VideoRow({ video, thumbSrc, compact, current, action, onSelect }
             <Play className="size-4 fill-current" />
           </span>
         )}
-        {begun && (
-          <Progress
-            value={(video.position / video.duration!) * 100}
-            className="absolute inset-x-1.5 bottom-1 h-1 w-auto bg-white/40 *:data-[slot=progress-indicator]:bg-white"
+        {left !== null && (
+          <ThumbProgress
+            position={video.position}
+            duration={video.position + left}
+            className="absolute inset-x-1.5 bottom-1 h-1"
           />
         )}
       </div>
@@ -73,10 +77,8 @@ export function VideoRow({ video, thumbSrc, compact, current, action, onSelect }
               <span className="max-sm:hidden">{video.reason}</span>
             </>
           )}
-          {begun && (
-            <span className="font-medium text-primary">
-              · noch {formatDuration(video.duration! - video.position)}
-            </span>
+          {left !== null && (
+            <span className="font-medium text-primary">· noch {formatDuration(left)}</span>
           )}
           {video.nr === null && (
             <Badge className={`${pill} bg-black/5 text-muted-foreground`}>ohne Nummer</Badge>
@@ -125,5 +127,26 @@ export function VideoRow({ video, thumbSrc, compact, current, action, onSelect }
 export function VideoList({ children }: { children: ReactNode }) {
   return (
     <div className="glass divide-y divide-border overflow-hidden rounded-[16px]">{children}</div>
+  );
+}
+
+/** Kapitelkopf über einer `VideoList` mit Angabe rechts (Zähler bzw. Position). */
+export function ChapterHeading({
+  nr,
+  title,
+  aside,
+}: {
+  nr: number | null;
+  title: string;
+  aside: ReactNode;
+}) {
+  return (
+    <h3 className="mb-2 flex items-baseline justify-between gap-3 px-1 text-[17px] font-semibold">
+      <span className="min-w-0">
+        {nr !== null && `${nr} `}
+        {title}
+      </span>
+      <span className="shrink-0 text-[13px] font-normal text-muted-foreground">{aside}</span>
+    </h3>
   );
 }

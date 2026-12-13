@@ -4,12 +4,12 @@ import { notFound } from 'next/navigation';
 import { Header } from '@/components/Header';
 import { WatchedToggle } from '@/components/WatchedToggle';
 import { Thumb } from '@/components/Thumb';
-import { VideoList, VideoRow } from '@/components/VideoRow';
+import { ChapterHeading, VideoList, VideoRow } from '@/components/VideoRow';
 import { HeaderBreadcrumb } from '@/components/HeaderBreadcrumb';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { signMediaUrl } from '@/lib/auth/mediaUrl';
+import { thumbUrl } from '@/lib/auth/mediaUrl';
 import { getCourse, type VideoItem } from '@/lib/catalog/queries';
 import { formatTotalDuration, unixNow } from '@/lib/format';
 import { resumeTarget } from '@/lib/progress';
@@ -26,8 +26,7 @@ export default async function CoursePage({ params }: { params: Promise<{ kursId:
   if (!course) notFound();
 
   const now = unixNow();
-  const thumb = (v: VideoItem) =>
-    v.playable && v.thumbDone ? signMediaUrl('thumbs', `${v.relPath}.jpg`, now) : null;
+  const thumb = (v: VideoItem) => thumbUrl(v, now);
   const videos = course.chapters.flatMap((c) => c.videos);
   const cover = videos.find((v) => v.playable && v.thumbDone);
   const playable = videos.filter((v) => v.playable);
@@ -73,17 +72,12 @@ export default async function CoursePage({ params }: { params: Promise<{ kursId:
       </Card>
       <div className="pb-10">
         {course.chapters.map((chapter) => (
-          <section key={chapter.id}>
-            <h3 className="mt-7 mb-2 flex items-baseline justify-between gap-3 px-1 text-[17px] font-semibold">
-              <span className="min-w-0">
-                {chapter.nr !== null && `${chapter.nr} `}
-                {chapter.title}
-              </span>
-              <span className="shrink-0 text-[13px] font-normal text-muted-foreground">
-                {chapter.videos.filter((v) => v.playable && v.watched).length}/
-                {chapter.videos.filter((v) => v.playable).length} gesehen
-              </span>
-            </h3>
+          <section key={chapter.id} className="mt-7">
+            <ChapterHeading
+              nr={chapter.nr}
+              title={chapter.title}
+              aside={`${chapter.videos.filter((v) => v.playable && v.watched).length}/${chapter.videos.filter((v) => v.playable).length} gesehen`}
+            />
             <VideoList>
               {chapter.videos.map((v) => (
                 <VideoRow

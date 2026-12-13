@@ -49,5 +49,5 @@ export function useScan() {
     return () => window.removeEventListener(START_EVENT, start);
   }, []);
 
-  return { status, running, start: startScan };
+  return { status, running };
 }

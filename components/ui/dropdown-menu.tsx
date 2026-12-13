@@ -25,7 +25,7 @@ function DropdownMenuContent({
         data-slot="dropdown-menu-content"
         sideOffset={sideOffset}
         className={cn(
-          "z-50 min-w-[8rem] overflow-hidden glass-strong rounded-[16px] bg-popover p-1 text-popover-foreground",
+          "z-50 min-w-[8rem] overflow-hidden glass-strong rounded-[16px] p-1 text-popover-foreground",
           className
         )}
         {...props}

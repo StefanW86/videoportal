@@ -11,3 +11,9 @@ export function signMediaUrl(prefix: string, rel: string, now: number): string {
   const path = `/${prefix}/${rel.split('/').map(encodeURIComponent).join('/')}`;
   return `${path}?e=${expires}&s=${signature}`;
 }
+
+/** Signiertes Vorschaubild eines Videos, sonst `null`. */
+export const thumbUrl = (
+  v: { playable: boolean; thumbDone: boolean; relPath: string },
+  now: number,
+) => (v.playable && v.thumbDone ? signMediaUrl('thumbs', `${v.relPath}.jpg`, now) : null);

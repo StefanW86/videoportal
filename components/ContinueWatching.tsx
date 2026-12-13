@@ -1,8 +1,9 @@
 import { Play } from 'lucide-react';
 import Link from 'next/link';
 import { Thumb } from '@/components/Thumb';
+import { ThumbProgress } from '@/components/ThumbProgress';
 import { Card } from '@/components/ui/card';
-import { signMediaUrl } from '@/lib/auth/mediaUrl';
+import { thumbUrl } from '@/lib/auth/mediaUrl';
 import type { VideoItem } from '@/lib/catalog/queries';
 import { formatDuration, formatLastSeen } from '@/lib/format';
 
@@ -19,23 +20,9 @@ function remaining(v: VideoItem, now: number) {
     .join(' · ');
 }
 
-function Bar({ v, className }: { v: VideoItem; className: string }) {
-  if (v.duration === null) return null;
-  return (
-    <div className={`overflow-hidden rounded-full bg-white/40 ${className}`}>
-      <div
-        className="h-full rounded-full bg-white"
-        style={{ width: `${(v.position / v.duration) * 100}%` }}
-      />
-    </div>
-  );
-}
-
 /** Erstes Video als Hero, weitere als kompakte Karten; `now` in Unix-Sekunden. */
 export function ContinueWatching({ videos, now }: { videos: VideoItem[]; now: number }) {
   if (videos.length === 0) return null;
-  const thumb = (v: VideoItem) =>
-    v.thumbDone ? signMediaUrl('thumbs', `${v.relPath}.jpg`, now) : null;
   const [hero, ...more] = videos;
   return (
     <section aria-label="Weiterschauen" className="space-y-3">
@@ -43,14 +30,18 @@ export function ContinueWatching({ videos, now }: { videos: VideoItem[]; now: nu
         <Link data-slot="hero" href={`/video/${hero.id}`} className={linkClass}>
           <Card className="gap-0 rounded-[28px] p-2.5 transition-shadow hover:shadow-lg sm:flex-row sm:items-stretch sm:gap-5">
             <div className="relative overflow-hidden rounded-[20px] sm:w-[58%] sm:shrink-0">
-              <Thumb src={thumb(hero)} className="w-full" />
+              <Thumb src={thumbUrl(hero, now)} className="w-full" />
               <div className="absolute inset-0 bg-linear-to-t from-black/45 via-transparent" />
               <span className="absolute top-1/2 left-1/2 grid size-16 -translate-1/2 place-items-center rounded-full bg-white/80 text-primary shadow-lg backdrop-blur">
                 <Play className="size-6 fill-current" />
               </span>
               {hero.duration !== null && (
                 <div className="absolute inset-x-4 bottom-3.5 flex items-center gap-3 text-[13px] font-medium text-white">
-                  <Bar v={hero} className="h-1.5 flex-1" />
+                  <ThumbProgress
+                    position={hero.position}
+                    duration={hero.duration}
+                    className="h-1.5 flex-1"
+                  />
                   {formatDuration(hero.position)} / {formatDuration(hero.duration)}
                 </div>
               )}
@@ -85,8 +76,14 @@ export function ContinueWatching({ videos, now }: { videos: VideoItem[]; now: nu
             >
               <Card className="flex-row items-center gap-3 rounded-[22px] p-2 transition-shadow hover:shadow-lg">
                 <div className="relative w-28 shrink-0 overflow-hidden rounded-[14px]">
-                  <Thumb src={thumb(v)} className="w-full" />
-                  <Bar v={v} className="absolute inset-x-2 bottom-1.5 h-1" />
+                  <Thumb src={thumbUrl(v, now)} className="w-full" />
+                  {v.duration !== null && (
+                    <ThumbProgress
+                      position={v.position}
+                      duration={v.duration}
+                      className="absolute inset-x-2 bottom-1.5 h-1"
+                    />
+                  )}
                 </div>
                 <div className="min-w-0 pr-2">
                   <h3 className="truncate text-[15px] font-semibold">{v.title}</h3>

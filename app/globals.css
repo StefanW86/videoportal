@@ -85,10 +85,10 @@
 
 /* Milchglas: halbtransparentes Weiß über den Farbflächen des Hintergrunds. */
 @utility glass {
-  @apply border border-white/80 bg-white/70 shadow-[0_1px_0_rgb(255_255_255/0.9)_inset,0_8px_30px_-12px_rgb(30_41_80/0.18)] backdrop-blur-xl;
+  @apply border border-white/80 bg-card shadow-[0_1px_0_rgb(255_255_255/0.9)_inset,0_8px_30px_-12px_rgb(30_41_80/0.18)] backdrop-blur-xl;
 }
 @utility glass-strong {
-  @apply border border-white bg-white/85 shadow-[0_12px_40px_-16px_rgb(30_41_80/0.28)] backdrop-blur-2xl;
+  @apply border border-white bg-popover shadow-[0_12px_40px_-16px_rgb(30_41_80/0.28)] backdrop-blur-2xl;
 }
 
 @layer base {

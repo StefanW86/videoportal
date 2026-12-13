@@ -1,10 +1,10 @@
-import { expect, test, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
+import { expect, onDevice, test } from './helpers';
 import { catalogId } from '../../lib/catalog/ids';
 
 const GRUNDLAGEN = '01 Grundlagen';
 const BEGRUESSUNG = catalogId(`${GRUNDLAGEN}/01 Einstieg/01 Begrüßung.mp4`);
 const LANG = catalogId(`${GRUNDLAGEN}/02 Vertiefung/01 Lang.mp4`);
-const onDevice = (name: string) => test.info().project.name.startsWith(name);
 const chapter = (page: Page, title: string) => page.locator('section', { hasText: title });
 const row = (page: Page, title: string) =>
   page.locator('[data-slot="video-item"]', { hasText: title });
@@ -13,9 +13,6 @@ test.afterAll(async ({ request }) => {
   await request.post(`/api/progress/${BEGRUESSUNG}`, { data: { position: 0, duration: 10 } });
   await request.put(`/api/watched/${LANG}`, { data: { watched: false } });
 });
-
-// Speichern beim Verlassen einer Videoseite noch im Test abschließen.
-test.afterEach(({ page }) => page.goto('about:blank', { waitUntil: 'networkidle' }));
 
 test('Kopfkarte mit Umfang, „Fortsetzen mit“ öffnet das begonnene Video, Kapitelköpfe, nicht abspielbar', async ({
   page,
