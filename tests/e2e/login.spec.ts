@@ -64,3 +64,21 @@ test('nach Anmeldung landet man auf der ursprünglich geöffneten Seite', async 
 
   await expect(page).toHaveURL(/\/kurs\/xyz$/);
 });
+
+test('Glaskarte mittig, Feld ≥ 44 px, Fehler als Alert, Hinweis zur Anmeldedauer', async ({
+  page,
+}) => {
+  await page.goto('/login');
+  const card = page.locator('[data-slot="card"]');
+  const box = (await card.boundingBox())!;
+  const viewport = page.viewportSize()!;
+  expect(Math.abs(box.x + box.width / 2 - viewport.width / 2)).toBeLessThanOrEqual(2);
+  expect(box.width).toBeLessThanOrEqual(400);
+  await expect(card.getByText('Mit Passwort anmelden')).toBeVisible();
+  expect((await passwordField(page).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await expect(card.getByText('Du bleibst ein Jahr angemeldet.')).toBeVisible();
+
+  await passwordField(page).fill('falsch');
+  await submit(page).tap(tapCorner);
+  await expect(card.getByRole('alert').filter({ hasText: 'Passwort falsch' })).toBeVisible();
+});
