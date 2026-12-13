@@ -5,6 +5,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import { CourseGrid } from '../../components/CourseGrid';
+import { VideoRow } from '../../components/VideoRow';
 import { syncCatalog } from '../../lib/catalog/sync';
 import { listCourses } from '../../lib/catalog/queries';
 import { openDb } from '../../lib/db';
@@ -55,4 +56,39 @@ test('Startseite: mit Katalog keine Leer-Meldung, Karte mit Titel und Fortschrit
     db.close();
     removeDir(tmp);
   }
+});
+
+test('Kurskarte: 199 von 200 ist nicht abgeschlossen, Ring unter 100 %', () => {
+  const html = render([
+    { id: 'a', nr: 1, title: 'Fast', total: 200, watched: 199, started: true, coverRelPath: null },
+  ]);
+  expect(html).toContain('aria-valuenow="99"');
+  expect(html).not.toContain('Abgeschlossen');
+});
+
+test('Videozeile: Dauer 0 zeigt weder Positionsbalken noch Restzeit', () => {
+  const video = {
+    id: 'v',
+    relPath: 'k/c/01 V.mp4',
+    nr: 1,
+    title: 'V',
+    duration: 0,
+    playable: true,
+    reason: null,
+    needsRemux: false,
+    remuxDone: false,
+    thumbDone: false,
+    mime: 'video/mp4',
+    position: 5,
+    watched: false,
+    updatedAt: 1,
+    courseId: 'k',
+    courseTitle: 'K',
+    chapterId: 'c',
+    chapterNr: 1,
+    chapterTitle: 'C',
+  };
+  const html = renderToStaticMarkup(createElement(VideoRow, { video, thumbSrc: null }));
+  expect(html).not.toContain('role="progressbar"');
+  expect(html).not.toContain('noch');
 });

@@ -5,6 +5,7 @@ import {
   formatLastSeen,
   formatTotalDuration,
   greeting,
+  plural,
 } from '../../lib/format';
 
 test('formatDuration: m:ss, ab einer Stunde h:mm:ss', () => {
@@ -62,4 +63,10 @@ test('formatTotalDuration: Stunden und Minuten', () => {
   expect(formatTotalDuration(3120)).toBe('52 Min');
   expect(formatTotalDuration(17520)).toBe('4 Std 52 Min');
   expect(formatTotalDuration(3600)).toBe('1 Std');
+});
+
+test('plural: Einzahl bei 1', () => {
+  expect(plural(1, 'Video', 'Videos')).toBe('1 Video');
+  expect(plural(0, 'Video', 'Videos')).toBe('0 Videos');
+  expect(plural(5, 'Kurs', 'Kurse')).toBe('5 Kurse');
 });

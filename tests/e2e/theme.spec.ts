@@ -53,3 +53,15 @@ test('Kurs ohne Vorschaubild zeigt Verlauf mit Play-Symbol', async ({ page }) =>
   expect(await style(thumb, 'background-image')).toContain('linear-gradient');
   await expect(thumb.locator('svg')).toBeVisible();
 });
+
+test('iPad: lange Breadcrumb wird gekürzt, Buttons bleiben in der Leiste', async ({ page }) => {
+  test.skip(onDevice('iphone'));
+  await page.goto('/');
+  await page.locator('a[href^="/kurs/"]', { hasText: 'Grundlagen' }).tap();
+  await page
+    .locator('[data-slot="breadcrumb-page"]')
+    .evaluate((el) => (el.textContent = 'Sehr langer Kurstitel '.repeat(8)));
+  const barBox = (await bar(page).boundingBox())!;
+  const logout = (await page.getByRole('button', { name: 'Abmelden' }).boundingBox())!;
+  expect(logout.x + logout.width).toBeLessThanOrEqual(barBox.x + barBox.width);
+});

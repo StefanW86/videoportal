@@ -61,3 +61,12 @@ test('Autoplay-Overlay deckt das Video ab, Ring zeigt Sekunden, „Abbrechen“ 
   await page.waitForTimeout(6000);
   await expect(page.getByRole('heading', { level: 2 })).toHaveText('Ende');
 });
+
+test('Kursende: „Schließen“ gibt das Video wieder frei', async ({ page }) => {
+  test.skip(!onDevice('ipad-hoch'));
+  await playToEnd(page, ANFANG);
+  const overlay = page.locator('[data-slot="alert"]');
+  await expect(overlay).toContainText('Kurs abgeschlossen');
+  await overlay.getByRole('button', { name: 'Schließen' }).tap();
+  await expect(overlay).toHaveCount(0);
+});
