@@ -22,7 +22,7 @@ export default async function Page({ params }: { params: Promise<{ videoId: stri
             title={video.title}
           />
         </Header>
-        <Alert variant="destructive">
+        <Alert variant="destructive" className="glass mt-1 rounded-2xl">
           <AlertTitle>Nicht abspielbar</AlertTitle>
           <AlertDescription>{video.reason}</AlertDescription>
         </Alert>

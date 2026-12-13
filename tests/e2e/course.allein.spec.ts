@@ -14,6 +14,9 @@ test.afterAll(async ({ request }) => {
   await request.put(`/api/watched/${LANG}`, { data: { watched: false } });
 });
 
+// Speichern beim Verlassen einer Videoseite noch im Test abschließen.
+test.afterEach(({ page }) => page.goto('about:blank', { waitUntil: 'networkidle' }));
+
 test('Kopfkarte mit Umfang, „Fortsetzen mit“ öffnet das begonnene Video, Kapitelköpfe, nicht abspielbar', async ({
   page,
   request,

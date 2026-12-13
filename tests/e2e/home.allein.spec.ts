@@ -17,6 +17,9 @@ const setPositions = (request: APIRequestContext, position: number) =>
 test.beforeEach(({ request }) => setPositions(request, 4));
 test.afterAll(({ request }) => setPositions(request, 0));
 
+// Speichern beim Verlassen einer Videoseite noch im Test abschließen.
+test.afterEach(({ page }) => page.goto('about:blank', { waitUntil: 'networkidle' }));
+
 test('Hero: zuletzt gesehen „Heute“, iPad „Fortsetzen bei“, Tap auf den Text öffnet das Video', async ({
   page,
 }) => {

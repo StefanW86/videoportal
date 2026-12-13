@@ -5,6 +5,9 @@ const bar = (page: Page) => page.getByRole('banner').locator('[data-slot="header
 const style = (el: Locator, prop: string) =>
   el.evaluate((e, p) => getComputedStyle(e).getPropertyValue(p), prop);
 
+// Speichern beim Verlassen einer Videoseite noch im Test abschließen.
+test.afterEach(({ page }) => page.goto('about:blank', { waitUntil: 'networkidle' }));
+
 test('Startseite: Glas-Kopfleiste und heller Hintergrund', async ({ page }) => {
   await page.goto('/');
   const filter = await bar(page).evaluate((e) => {

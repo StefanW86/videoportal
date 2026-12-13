@@ -1,7 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { catalogId } from '../../lib/catalog/ids';
 
-const LANG = catalogId('01 Grundlagen/02 Vertiefung/01 Lang.mp4');
+const [TEIL_1, TEIL_2] = [1, 2].map((n) =>
+  catalogId(`02 Fortschritt/01 Kapitel/0${n} Teil ${n}.mp4`),
+);
 const ENDE = catalogId('03 Autoplay/01 A/01 Ende.mp4');
 const ANFANG = catalogId('03 Autoplay/02 B/01 Anfang.mp4');
 const onDevice = (name: string) => test.info().project.name.startsWith(name);
@@ -10,22 +12,29 @@ const tempo = (page: Page) => page.getByRole('combobox', { name: 'Tempo' });
 
 test.afterAll(async ({ request }) => {
   await request.put('/api/settings', { data: { playbackRate: 1 } });
-  for (const id of [ENDE, ANFANG])
+  for (const id of [ENDE, ANFANG, TEIL_1, TEIL_2])
     await request.put(`/api/watched/${id}`, { data: { watched: false } });
 });
+
+// Speichern beim Verlassen einer Videoseite noch im Test abschließen.
+test.afterEach(({ page }) => page.goto('about:blank', { waitUntil: 'networkidle' }));
 
 test('„Kurs · Kapitel N“ über dem Titel, „Video x von y“ folgt „Weiter“, Tempo mit Haken', async ({
   page,
 }) => {
-  await page.goto(`/video/${LANG}`);
-  const kicker = page.getByText('Grundlagen · Kapitel 2', { exact: true });
+  await page.goto(`/video/${TEIL_1}`);
+  const kicker = page.getByText('Fortschritt · Kapitel 1', { exact: true });
   const title = page.getByRole('heading', { level: 2 });
-  await expect(title).toHaveText('Lang');
+  await expect(title).toHaveText('Teil 1');
   expect((await kicker.boundingBox())!.y).toBeLessThan((await title.boundingBox())!.y);
   await expect(page.getByText('Video 1 von 4', { exact: true })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Weiter' }).tap();
-  await expect(title).toHaveText('Ohne Faststart');
+  const next = page.getByRole('button', { name: 'Weiter' });
+  expect(await next.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
+    'rgb(88, 86, 214)',
+  );
+  await next.tap();
+  await expect(title).toHaveText('Teil 2');
   await expect(page.getByText('Video 2 von 4', { exact: true })).toBeVisible();
 
   await tempo(page).tap();
