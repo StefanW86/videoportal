@@ -1,6 +1,6 @@
 # 0001 – Spec: Videoportal – Videokurse aufs iPad und iPhone streamen
 
-- **Status:** In Progress · **Datum:** 2026-12-12
+- **Status:** Done · **Datum:** 2026-12-12
 - **Quelle:** [Plan 0001](../plans/0001-videoportal-kurse-streamen.md) · **Fortschritt:** [tasks.json](0001-videoportal-kurse-streamen.tasks.json)
 - **Größe:** groß (10 Aufgaben, 4 Schichten, neues Projekt, > 800 Zeilen, Deploy, Auth) → Orchestrator + Subagenten
 - **Umsetzung:** Skill `stefan:implement`, Branch `feature/0001-videoportal-kurse-streamen`
