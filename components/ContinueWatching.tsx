@@ -13,7 +13,7 @@ const linkClass =
 /** Restzeit und zuletzt gesehen, z. B. „noch 6:28 · Gestern“. */
 function remaining(v: VideoItem, now: number) {
   return [
-    v.duration !== null && `noch ${formatDuration(v.duration - v.position)}`,
+    !!v.duration && `noch ${formatDuration(Math.max(0, v.duration - v.position))}`,
     v.updatedAt !== null && formatLastSeen(v.updatedAt, now),
   ]
     .filter(Boolean)
@@ -35,7 +35,7 @@ export function ContinueWatching({ videos, now }: { videos: VideoItem[]; now: nu
               <span className="absolute top-1/2 left-1/2 grid size-16 -translate-1/2 place-items-center rounded-full bg-white/80 text-primary shadow-lg backdrop-blur">
                 <Play className="size-6 fill-current" />
               </span>
-              {hero.duration !== null && (
+              {!!hero.duration && (
                 <div className="absolute inset-x-4 bottom-3.5 flex items-center gap-3 text-[13px] font-medium text-white">
                   <ThumbProgress
                     position={hero.position}
@@ -77,7 +77,7 @@ export function ContinueWatching({ videos, now }: { videos: VideoItem[]; now: nu
               <Card className="flex-row items-center gap-3 rounded-[22px] p-2 transition-shadow hover:shadow-lg">
                 <div className="relative w-28 shrink-0 overflow-hidden rounded-[14px]">
                   <Thumb src={thumbUrl(v, now)} className="w-full" />
-                  {v.duration !== null && (
+                  {!!v.duration && (
                     <ThumbProgress
                       position={v.position}
                       duration={v.duration}

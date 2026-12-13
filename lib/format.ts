@@ -77,3 +77,6 @@ export function formatTotalDuration(seconds: number): string {
   if (h === 0) return `${m} Min`;
   return m ? `${h} Std ${m} Min` : `${h} Std`;
 }
+
+/** „1 Video“, „5 Videos“. */
+export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;

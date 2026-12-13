@@ -4,6 +4,7 @@ import { ScanButton } from '@/components/ScanButton';
 import { Card } from '@/components/ui/card';
 import { signMediaUrl } from '@/lib/auth/mediaUrl';
 import type { CourseSummary } from '@/lib/catalog/queries';
+import { plural } from '@/lib/format';
 
 const code = 'rounded-md bg-black/5 px-1.5 py-0.5 text-[13px] text-foreground';
 
@@ -34,8 +35,7 @@ export function CourseGrid({ courses, now }: { courses: CourseSummary[]; now: nu
           Kurse
         </h2>
         <span className="text-[13px] text-muted-foreground">
-          {courses.length} {courses.length === 1 ? 'Kurs' : 'Kurse'} · {videos}{' '}
-          {videos === 1 ? 'Video' : 'Videos'}
+          {`${plural(courses.length, 'Kurs', 'Kurse')} · ${plural(videos, 'Video', 'Videos')}`}
         </span>
       </div>
       <div className="grid grid-cols-1 gap-4 min-[600px]:grid-cols-2 min-[900px]:grid-cols-3">

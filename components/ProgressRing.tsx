@@ -4,8 +4,9 @@ import { cn } from '@/lib/utils';
 
 /** Fortschrittsring 42 px; vollständig: grüner Ring mit Haken. */
 export function ProgressRing({ value, className }: { value: number; className?: string }) {
-  const pct = Math.round(value);
-  const done = pct >= 100;
+  // Erst bei 100 % fertig; Rundung darf 99,5 % nicht zum Haken machen.
+  const done = value >= 100;
+  const pct = done ? 100 : Math.min(99, Math.round(value));
   return (
     <div
       role="progressbar"

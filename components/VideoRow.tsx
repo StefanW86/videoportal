@@ -27,8 +27,8 @@ type VideoRowProps = {
 /** Zeile einer gruppierten Glasliste (`VideoList`). */
 export function VideoRow({ video, thumbSrc, compact, current, action, onSelect }: VideoRowProps) {
   const left =
-    video.position > 0 && !video.watched && video.duration !== null
-      ? video.duration - video.position
+    video.position > 0 && !video.watched && video.duration
+      ? Math.max(0, video.duration - video.position)
       : null;
   const content = (
     <>

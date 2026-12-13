@@ -77,7 +77,10 @@ export function AutoplayOverlay({
           <AlertTitle className="text-[17px] font-semibold sm:text-[22px]">
             Kurs abgeschlossen
           </AlertTitle>
-          <AlertDescription className="mt-3 flex justify-center">
+          <AlertDescription className="mt-3 flex justify-center gap-2">
+            <Button className={glassDark} onClick={onCancel}>
+              Schließen
+            </Button>
             <Button asChild className={light}>
               <Link href={`/kurs/${courseId}`}>Zur Kursübersicht</Link>
             </Button>

@@ -42,7 +42,7 @@ export function Header({ children }: { children?: ReactNode }) {
         data-slot="header-bar"
         className="glass flex min-h-14 flex-wrap items-center gap-x-2 rounded-[28px] pr-1.5 pl-4 sm:h-16 sm:flex-nowrap sm:gap-x-3 sm:rounded-full sm:pr-2 sm:pl-6"
       >
-        <div className="min-w-0 flex-1 sm:flex-none">{children ?? <Brand />}</div>
+        <div className="min-w-0 flex-1 sm:flex-initial">{children ?? <Brand />}</div>
         <ScanStatus
           status={status}
           className="max-sm:order-last max-sm:mb-2.5 max-sm:basis-full sm:min-w-0"

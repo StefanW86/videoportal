@@ -11,7 +11,7 @@ import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { thumbUrl } from '@/lib/auth/mediaUrl';
 import { getCourse, type VideoItem } from '@/lib/catalog/queries';
-import { formatTotalDuration, unixNow } from '@/lib/format';
+import { formatTotalDuration, plural, unixNow } from '@/lib/format';
 import { resumeTarget } from '@/lib/progress';
 
 /** Kurzbezeichnung für „Fortsetzen mit …“: „Kapitel.Video“, ohne Nummer der Titel. */
@@ -49,7 +49,7 @@ export default async function CoursePage({ params }: { params: Promise<{ kursId:
             {course.title}
           </h2>
           <p className="mt-1.5 text-[15px] text-muted-foreground">
-            {`${course.chapters.length} Kapitel · ${playable.length} Videos · ${formatTotalDuration(totalSeconds)}`}
+            {`${course.chapters.length} Kapitel · ${plural(playable.length, 'Video', 'Videos')} · ${formatTotalDuration(totalSeconds)}`}
           </p>
           <div className="mt-4 flex items-center gap-3">
             <Progress
