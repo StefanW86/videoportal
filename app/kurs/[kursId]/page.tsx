@@ -1,24 +1,24 @@
+import { Play } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Header } from '@/components/Header';
 import { WatchedToggle } from '@/components/WatchedToggle';
 import { Thumb } from '@/components/Thumb';
-import { VideoRow } from '@/components/VideoRow';
-import { breadcrumbLinkClass } from '@/components/breadcrumbLink';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb';
+import { ChapterHeading, VideoList, VideoRow } from '@/components/VideoRow';
+import { HeaderBreadcrumb } from '@/components/HeaderBreadcrumb';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { signMediaUrl } from '@/lib/auth/mediaUrl';
+import { thumbUrl } from '@/lib/auth/mediaUrl';
 import { getCourse, type VideoItem } from '@/lib/catalog/queries';
-import { unixNow } from '@/lib/format';
+import { formatTotalDuration, plural, unixNow } from '@/lib/format';
 import { resumeTarget } from '@/lib/progress';
+
+/** Kurzbezeichnung für „Fortsetzen mit …“: „Kapitel.Video“, ohne Nummer der Titel. */
+function videoLabel(v: VideoItem) {
+  if (v.nr === null) return v.title;
+  return v.chapterNr === null ? `${v.nr}` : `${v.chapterNr}.${v.nr}`;
+}
 
 export default async function CoursePage({ params }: { params: Promise<{ kursId: string }> }) {
   const { kursId } = await params;
@@ -26,58 +26,59 @@ export default async function CoursePage({ params }: { params: Promise<{ kursId:
   if (!course) notFound();
 
   const now = unixNow();
-  const thumb = (v: VideoItem) =>
-    v.playable && v.thumbDone ? signMediaUrl('thumbs', `${v.relPath}.jpg`, now) : null;
+  const thumb = (v: VideoItem) => thumbUrl(v, now);
   const videos = course.chapters.flatMap((c) => c.videos);
   const cover = videos.find((v) => v.playable && v.thumbDone);
   const playable = videos.filter((v) => v.playable);
   const watched = playable.filter((v) => v.watched).length;
   const resume = resumeTarget(videos);
+  const totalSeconds = playable.reduce((sum, v) => sum + (v.duration ?? 0), 0);
 
   return (
     <>
-      <Header />
-      <Breadcrumb className="mb-4">
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink asChild>
-              <Link href="/" className={breadcrumbLinkClass}>
-                Kurse
-              </Link>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage>{course.title}</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
-      <div className="mb-6 flex items-center gap-4">
-        <Thumb src={cover ? thumb(cover) : null} className="w-24 shrink-0 rounded-md sm:w-40" />
-        <div className="min-w-0 flex-1 space-y-2">
-          <h2 className="text-xl font-semibold">{course.title}</h2>
-          <p className="text-sm text-muted-foreground">
-            {watched} von {playable.length} gesehen
+      <Header>
+        <HeaderBreadcrumb links={[{ href: '/', label: 'Kurse' }]} page={course.title} />
+      </Header>
+      <Card className="mt-1 gap-0 rounded-[28px] p-2.5 sm:flex-row sm:items-center sm:gap-6">
+        <Thumb
+          src={cover ? thumb(cover) : null}
+          className="w-full shrink-0 rounded-[20px] sm:w-[46%]"
+        />
+        <div className="px-2 pt-4 pb-2 sm:flex-1 sm:p-0 sm:pr-4">
+          <h2 className="text-[26px] leading-8 font-bold tracking-tight sm:text-[34px] sm:leading-[41px]">
+            {course.title}
+          </h2>
+          <p className="mt-1.5 text-[15px] text-muted-foreground">
+            {`${course.chapters.length} Kapitel · ${plural(playable.length, 'Video', 'Videos')} · ${formatTotalDuration(totalSeconds)}`}
           </p>
-          <Progress value={playable.length ? (watched / playable.length) * 100 : 0} />
+          <div className="mt-4 flex items-center gap-3">
+            <Progress
+              value={playable.length ? (watched / playable.length) * 100 : 0}
+              className="h-1.5 flex-1"
+            />
+            <span className="text-[13px] font-semibold">
+              {watched} von {playable.length}
+            </span>
+          </div>
           {resume && (
-            <Button asChild className="h-11 bg-blue-600 text-white hover:bg-blue-700">
+            <Button asChild className="mt-5 h-11 px-5 text-[15px] max-sm:w-full">
               <Link href={`/video/${resume.video.id}`}>
-                {resume.fromStart ? 'Von vorn' : 'Fortsetzen'}
+                <Play className="fill-current" />
+                {resume.fromStart ? 'Von vorn' : `Fortsetzen mit ${videoLabel(resume.video)}`}
               </Link>
             </Button>
           )}
         </div>
-      </div>
-      <div className="space-y-6 pb-6">
+      </Card>
+      <div className="pb-10">
         {course.chapters.map((chapter) => (
-          <section key={chapter.id}>
-            <h3 className="mb-2 font-semibold">
-              {chapter.nr !== null && `${chapter.nr} `}
-              {chapter.title} · {chapter.videos.filter((v) => v.playable && v.watched).length}/
-              {chapter.videos.filter((v) => v.playable).length}
-            </h3>
-            <div className="space-y-1">
+          <section key={chapter.id} className="mt-7">
+            <ChapterHeading
+              nr={chapter.nr}
+              title={chapter.title}
+              aside={`${chapter.videos.filter((v) => v.playable && v.watched).length}/${chapter.videos.filter((v) => v.playable).length} gesehen`}
+            />
+            <VideoList>
               {chapter.videos.map((v) => (
                 <VideoRow
                   key={v.id}
@@ -86,7 +87,7 @@ export default async function CoursePage({ params }: { params: Promise<{ kursId:
                   action={<WatchedToggle videoId={v.id} watched={v.watched} />}
                 />
               ))}
-            </div>
+            </VideoList>
           </section>
         ))}
       </div>

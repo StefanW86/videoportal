@@ -20,6 +20,8 @@ const DEVICES = [
   { name: 'iphone', device: 'iPhone 17', port: 'iphone' },
 ] as const;
 
+const ALONE = /\.allein\.spec\.ts$/;
+
 const shutdown = { signal: 'SIGTERM', timeout: 20_000 } as const;
 
 const stack = (device: keyof typeof PORTS) => ({
@@ -44,6 +46,14 @@ export default defineConfig({
       {
         name,
         dependencies: [`setup-${name}`],
+        testIgnore: ALONE,
+        use: { ...use, storageState: authFile(name) },
+      },
+      // Ändern geräteweit sichtbaren Fortschritt (z. B. Weiterschauen): erst nach den übrigen Tests.
+      {
+        name: `${name}-allein`,
+        dependencies: [name],
+        testMatch: ALONE,
         use: { ...use, storageState: authFile(name) },
       },
     ];

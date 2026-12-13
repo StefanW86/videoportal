@@ -1,9 +1,9 @@
 'use client';
 
-import { Check } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { SAVE_ERROR, saveWatched } from '@/components/progressClient';
+import { WatchedCircle } from '@/components/WatchedCircle';
 import { Toggle } from '@/components/ui/toggle';
 
 export function WatchedToggle({ videoId, watched }: { videoId: string; watched: boolean }) {
@@ -14,13 +14,12 @@ export function WatchedToggle({ videoId, watched }: { videoId: string; watched: 
   }
   return (
     <Toggle
-      variant="outline"
       aria-label="Gesehen"
       pressed={watched}
       onPressedChange={change}
-      className="size-11 shrink-0"
+      className="size-11 shrink-0 rounded-none p-0 hover:bg-transparent data-[state=on]:bg-transparent"
     >
-      <Check />
+      <WatchedCircle watched={watched} />
     </Toggle>
   );
 }

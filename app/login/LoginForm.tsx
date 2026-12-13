@@ -27,9 +27,11 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-4">
-      <div className="grid gap-2">
-        <Label htmlFor="password">Passwort</Label>
+    <form onSubmit={submit} className="mt-6 grid w-full gap-4 text-left">
+      <div className="grid gap-1.5">
+        <Label htmlFor="password" className="px-1 text-[13px]">
+          Passwort
+        </Label>
         <Input
           id="password"
           name="password"
@@ -37,10 +39,10 @@ export function LoginForm() {
           autoComplete="current-password"
           autoFocus
           required
-          className="h-11 text-base md:text-base"
+          className="h-12 rounded-[14px] border-border bg-white px-4 text-[17px] md:text-[17px]"
         />
       </div>
-      <Button type="submit" className="h-11 bg-blue-600 text-base hover:bg-blue-700">
+      <Button type="submit" className="h-12 rounded-[14px] text-base">
         Anmelden
       </Button>
       {error && (

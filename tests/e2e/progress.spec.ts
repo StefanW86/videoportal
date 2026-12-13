@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { type APIRequestContext, type Page } from '@playwright/test';
+import { expect, test } from './helpers';
 import { catalogId } from '../../lib/catalog/ids';
 
 const onDevice = (name: string) => test.info().project.name === name;

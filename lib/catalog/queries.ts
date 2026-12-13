@@ -16,6 +16,8 @@ export type VideoItem = {
   mime: string;
   position: number;
   watched: boolean;
+  /** Letzte Fortschrittsänderung in Unix-Sekunden (gespeichert in ms), ohne Fortschritt `null`. */
+  updatedAt: number | null;
   courseId: string;
   courseTitle: string;
   chapterId: string;
@@ -29,6 +31,8 @@ export type CourseSummary = {
   title: string;
   total: number;
   watched: number;
+  /** Mindestens ein abspielbares Video begonnen oder gesehen. */
+  started: boolean;
   coverRelPath: string | null;
 };
 
@@ -42,7 +46,7 @@ export type CourseDetail = {
 const VIDEO_SELECT = `
   SELECT v.id, v.rel_path AS relPath, v.nr, v.title, v.duration, v.playable, v.reason,
     v.needs_remux AS needsRemux, v.remux_done AS remuxDone, v.thumb_done AS thumbDone, v.mime,
-    COALESCE(p.position, 0) AS position, COALESCE(p.watched, 0) AS watched,
+    COALESCE(p.position, 0) AS position, COALESCE(p.watched, 0) AS watched, p.updated_at / 1000 AS updatedAt,
     c.id AS courseId, c.title AS courseTitle,
     ch.id AS chapterId, ch.nr AS chapterNr, ch.title AS chapterTitle
   FROM video v
@@ -63,17 +67,21 @@ const toVideo = (r: VideoRow): VideoItem => ({
 });
 
 export function listCourses(db: DatabaseSync = getDb()): CourseSummary[] {
-  return db
+  const rows = db
     .prepare(
       `SELECT c.id, c.nr, c.title,
         (SELECT count(*) FROM video v JOIN chapter ch ON ch.id = v.chapter_id WHERE ch.course_id = c.id AND v.playable = 1) AS total,
         (SELECT count(*) FROM video v JOIN chapter ch ON ch.id = v.chapter_id
           JOIN progress p ON p.rel_path = v.rel_path AND p.watched = 1 WHERE ch.course_id = c.id AND v.playable = 1) AS watched,
+        EXISTS (SELECT 1 FROM video v JOIN chapter ch ON ch.id = v.chapter_id
+          JOIN progress p ON p.rel_path = v.rel_path AND (p.position > 0 OR p.watched = 1)
+          WHERE ch.course_id = c.id AND v.playable = 1) AS started,
         (SELECT v.rel_path FROM video v JOIN chapter ch ON ch.id = v.chapter_id
           WHERE ch.course_id = c.id AND v.playable = 1 AND v.thumb_done = 1 ORDER BY ch.sort, v.sort LIMIT 1) AS coverRelPath
        FROM course c ORDER BY c.sort`,
     )
-    .all() as CourseSummary[];
+    .all() as (Omit<CourseSummary, 'started'> & { started: number })[];
+  return rows.map((r) => ({ ...r, started: !!r.started }));
 }
 
 export function courseVideos(courseId: string, db: DatabaseSync = getDb()): VideoItem[] {

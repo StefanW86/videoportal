@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { catalogId } from '../../lib/catalog/ids';
+import { playToEnd } from './helpers';
 
 const onDevice = (name: string) => test.info().project.name === name;
 const ENDE = catalogId('03 Autoplay/01 A/01 Ende.mp4');
@@ -9,22 +10,6 @@ const video = (page: Page) => page.locator('video');
 const time = (page: Page) => video(page).evaluate((v: HTMLVideoElement) => v.currentTime);
 const rateOf = (page: Page) => video(page).evaluate((v: HTMLVideoElement) => v.playbackRate);
 const overlay = (page: Page) => page.locator('[data-slot="alert"]');
-
-/** Video stumm abspielen und kurz vor das Ende springen. */
-async function playToEnd(page: Page, id: string) {
-  await page.goto(`/video/${id}`);
-  await video(page).evaluate(async (v: HTMLVideoElement) => {
-    v.muted = true;
-    if (v.readyState < 1)
-      await new Promise((r) => v.addEventListener('loadedmetadata', r, { once: true }));
-    // Ein Start während des Sprungs lässt WebKit bei 1,5× gelegentlich am Videoende stehen.
-    await new Promise<void>((resolve) => {
-      v.addEventListener('seeked', () => resolve(), { once: true });
-      v.currentTime = v.duration - 0.5;
-    });
-    await v.play();
-  });
-}
 
 test.describe.configure({ mode: 'serial' });
 

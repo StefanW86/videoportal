@@ -1,9 +1,31 @@
+import { Play } from 'lucide-react';
 import Link from 'next/link';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { RingArc } from '@/components/RingArc';
 import { Button } from '@/components/ui/button';
 import { useCountdown } from './useCountdown';
 
 const AUTOPLAY_SECONDS = 5;
+const glassDark = 'h-11 border-0 bg-black/40 px-4 text-white backdrop-blur hover:bg-black/55';
+const light = 'h-11 bg-white px-4 text-foreground shadow-none hover:bg-white/90';
+
+function Ring({ remaining }: { remaining: number }) {
+  return (
+    <div className="relative mx-auto size-12 sm:size-[74px]">
+      <RingArc
+        fraction={remaining / AUTOPLAY_SECONDS}
+        trackClass="stroke-white/25"
+        arcClass="stroke-white transition-[stroke-dashoffset] duration-1000 ease-linear"
+      />
+      <span
+        data-slot="countdown"
+        className="absolute inset-0 grid place-items-center text-xl font-semibold tabular-nums sm:text-[28px]"
+      >
+        {remaining}
+      </span>
+    </div>
+  );
+}
 
 function NextCountdown({
   title,
@@ -17,14 +39,16 @@ function NextCountdown({
   const remaining = useCountdown(AUTOPLAY_SECONDS, onPlay);
   return (
     <>
-      <AlertTitle>
+      <Ring remaining={remaining} />
+      <AlertTitle className="mt-2 line-clamp-2 text-[15px] font-semibold sm:mt-4 sm:text-[22px] sm:leading-7">
         Nächstes Video in {remaining} s: {title}
       </AlertTitle>
-      <AlertDescription className="mt-2 flex gap-2">
-        <Button variant="outline" className="h-11 px-4" onClick={onCancel}>
+      <AlertDescription className="mt-2 flex justify-center gap-2 sm:mt-4">
+        <Button className={glassDark} onClick={onCancel}>
           Abbrechen
         </Button>
-        <Button className="h-11 px-4" onClick={onPlay}>
+        <Button className={light} onClick={onPlay}>
+          <Play className="fill-current" />
           Jetzt abspielen
         </Button>
       </AlertDescription>
@@ -32,7 +56,7 @@ function NextCountdown({
   );
 }
 
-/** Über dem Video am Ende: Countdown zum nächsten Video bzw. Hinweis am Kursende. */
+/** Über dem ganzen Video am Ende: Countdown zum nächsten Video bzw. Hinweis am Kursende. */
 export function AutoplayOverlay({
   next,
   courseId,
@@ -45,14 +69,19 @@ export function AutoplayOverlay({
   onCancel: () => void;
 }) {
   return (
-    <Alert className="absolute inset-x-2 top-2 w-auto bg-card/95">
+    <Alert className="absolute inset-0 flex flex-col items-center justify-center rounded-[inherit] border-0 bg-black/45 px-6 text-center text-white backdrop-blur-md">
       {next ? (
         <NextCountdown title={next.title} onPlay={onPlay} onCancel={onCancel} />
       ) : (
         <>
-          <AlertTitle>Kurs abgeschlossen</AlertTitle>
-          <AlertDescription className="mt-2">
-            <Button asChild variant="outline" className="h-11 px-4">
+          <AlertTitle className="text-[17px] font-semibold sm:text-[22px]">
+            Kurs abgeschlossen
+          </AlertTitle>
+          <AlertDescription className="mt-3 flex justify-center gap-2">
+            <Button className={glassDark} onClick={onCancel}>
+              Schließen
+            </Button>
+            <Button asChild className={light}>
               <Link href={`/kurs/${courseId}`}>Zur Kursübersicht</Link>
             </Button>
           </AlertDescription>
