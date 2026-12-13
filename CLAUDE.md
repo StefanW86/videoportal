@@ -1,6 +1,6 @@
 # Videoportal
 
-Next.js 16 + `node:sqlite`, nginx liefert `/media` und `/thumbs` (signierte Links, `secure_link`). Passwort-Login (`proxy.ts` + `requireSession`). iPad (hoch/quer) und iPhone (hoch), Safari, helles Theme, deutsch. Spec: `docs/specs/0001-videoportal-kurse-streamen.md`.
+Next.js 16 + `node:sqlite`, nginx liefert `/media` und `/thumbs` (signierte Links, `secure_link`). Passwort-Login (`proxy.ts` + `requireSession`). iPad (hoch/quer) und iPhone (hoch), Safari, helles Theme, deutsch. Specs: `docs/specs/0001-videoportal-kurse-streamen.md`, `0002-redesign-glas-und-licht.md`. Design „Glas & Licht“: `docs/design/0002-glas-und-licht.html` (Artboards iPad/iPhone).
 
 | Zweck                                           | Befehl                                            |
 | ----------------------------------------------- | ------------------------------------------------- |

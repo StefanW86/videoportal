@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Videoportal – Design „Glas & Licht“</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Segoe UI", system-ui, sans-serif;
+    --color-ink: #0E1525;
+    --color-mute: #6B7385;
+    --color-line: rgb(15 23 42 / 0.08);
+    --color-indigo: #5856D6;
+    --color-indigo-soft: #ECEBFF;
+    --color-done: #34C759;
+    --color-canvas: #F2F4F9;
+  }
+  @utility glass { @apply bg-white/70 backdrop-blur-xl border border-white/80 shadow-[0_1px_0_rgb(255_255_255/0.9)_inset,0_8px_30px_-12px_rgb(30_41_80/0.18)]; }
+  @utility glass-strong { @apply bg-white/85 backdrop-blur-2xl border border-white shadow-[0_12px_40px_-16px_rgb(30_41_80/0.28)]; }
+  @utility btn { @apply inline-flex items-center justify-center gap-2 h-11 min-w-11 px-4 rounded-full text-[15px] font-medium transition-colors; }
+  @utility btn-glass { @apply btn glass text-ink; }
+  @utility btn-primary { @apply btn bg-indigo text-white shadow-[0_8px_20px_-8px_#5856D6]; }
+  @utility large-title { @apply text-[34px] leading-[41px] font-bold tracking-[-0.02em] text-ink; }
+  @utility section-title { @apply text-[22px] leading-7 font-semibold tracking-[-0.01em] text-ink; }
+  @utility group-list { @apply glass rounded-2xl overflow-hidden divide-y divide-line; }
+</style>
+<style>
+  body { background: #E4E7EF; }
+  .atmo { position: absolute; inset: 0; overflow: hidden; z-index: 0; background: #F2F4F9; }
+  .atmo::before, .atmo::after, .atmo i { content: ""; position: absolute; border-radius: 9999px; filter: blur(70px); opacity: .55; }
+  .atmo::before { width: 60%; aspect-ratio: 1; left: -15%; top: -12%; background: #B9B8FF; }
+  .atmo::after { width: 55%; aspect-ratio: 1; right: -18%; top: 8%; background: #A9DBFF; }
+  .atmo i { width: 50%; aspect-ratio: 1; left: 25%; bottom: -20%; background: #E3D3FF; }
+  .tint .atmo::before { background: var(--c1); opacity: .45; }
+  .tint .atmo::after { background: var(--c2); opacity: .4; }
+  .ring { --p: 0; background: conic-gradient(#5856D6 calc(var(--p) * 1%), rgb(88 86 214 / .14) 0); border-radius: 9999px; }
+  .ring.done { background: #34C759; }
+  .ring > span { position: absolute; inset: 4px; border-radius: 9999px; background: white; display: grid; place-items: center; }
+  .artboard { position: relative; overflow: hidden; border-radius: 28px; box-shadow: 0 30px 80px -30px rgb(20 30 60 / .45); flex: none; }
+  .frame-label { font: 600 13px/1.2 -apple-system, system-ui, sans-serif; color: #4A5163; margin: 0 0 10px 6px; }
+  .scroll-x::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body class="font-sans antialiased">
+<main class="p-12">
+  <header class="mb-10 max-w-3xl">
+    <h1 class="text-3xl font-bold tracking-tight text-[#0E1525]">Videoportal – Design „Glas & Licht“</h1>
+    <p class="mt-2 text-[15px] text-[#4A5163]">Hell, iOS-nah: Milchglas-Flächen über weichen Farbverläufen, System-Schrift, ein Indigo-Akzent. Umsetzung mit Tailwind + shadcn/ui (nur Theme-Variablen und Klassen ändern sich). Artboards: iPad 1024×1366, iPhone 390×844.</p>
+  </header>
+  <section id="ipad" class="mb-16"><h2 class="mb-6 text-xl font-semibold text-[#0E1525]">iPad</h2><div class="flex flex-wrap gap-12" data-row></div></section>
+  <section id="iphone"><h2 class="mb-6 text-xl font-semibold text-[#0E1525]">iPhone</h2><div class="flex flex-wrap gap-12" data-row></div></section>
+</main>
+
+<script>
+// ---------- Beispieldaten ----------
+const courses = [
+  { id: 'docker', title: 'Docker für Einsteiger', total: 24, watched: 17, c1: '#7CC4FA', c2: '#5B8DEF', art: 'waves' },
+  { id: 'foto', title: 'Fotografie: Licht und Komposition', total: 18, watched: 6, c1: '#FFB38A', c2: '#FF6F91', art: 'sun' },
+  { id: 'python', title: 'Python Grundlagen', total: 32, watched: 32, c1: '#9BE15D', c2: '#00B894', art: 'grid' },
+  { id: 'gitarre', title: 'Gitarre lernen – Akkorde und Rhythmus', total: 40, watched: 0, c1: '#C3A6FF', c2: '#7B61FF', art: 'rings' },
+  { id: 'k8s', title: 'Kubernetes in der Praxis', total: 27, watched: 3, c1: '#80E1F1', c2: '#3A86FF', art: 'hex' },
+  { id: 'fcp', title: 'Videoschnitt mit Final Cut Pro', total: 15, watched: 9, c1: '#FFD36E', c2: '#FF8C42', art: 'bars' },
+];
+const continueItems = [
+  { course: courses[0], chapter: 'Kapitel 4 · Netzwerke', title: '4.3 Bridge- und Host-Netzwerk', pos: '08:12', dur: '14:40', p: 56, ago: 'Gestern' },
+  { course: courses[1], chapter: 'Kapitel 2 · Licht', title: '2.1 Goldene Stunde nutzen', pos: '03:05', dur: '11:20', p: 27, ago: 'Vor 3 Tagen' },
+  { course: courses[5], chapter: 'Kapitel 3 · Farbe', title: '3.2 Color Grading Basics', pos: '12:48', dur: '19:02', p: 67, ago: 'Letzte Woche' },
+];
+const chapters = [
+  { title: 'Kapitel 1 · Grundlagen', videos: [
+    ['1.1', 'Was ist ein Container?', '06:12', 'done'], ['1.2', 'Docker installieren', '09:45', 'done'], ['1.3', 'Das erste Image', '11:03', 'done'] ] },
+  { title: 'Kapitel 4 · Netzwerke', videos: [
+    ['4.1', 'Netzwerk-Treiber im Überblick', '07:30', 'done'], ['4.2', 'Ports veröffentlichen', '10:15', 'done'],
+    ['4.3', 'Bridge- und Host-Netzwerk', '14:40', 'pos:08:12:56', 'current'], ['4.4', 'DNS zwischen Containern', '12:02', ''],
+    [null, 'bonus-mitschnitt.mov', '—', 'bad:HEVC 10 Bit – Safari kann es nicht abspielen'] ] },
+];
+
+// ---------- Bausteine ----------
+const icon = {
+  play: '<svg viewBox="0 0 24 24" fill="currentColor" class="size-[1em]"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="size-[1em]"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="size-[18px]"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 5v4h4M4 13a8 8 0 0 0 14.6 4.5M20 19v-4h-4"/></svg>',
+  more: '<svg viewBox="0 0 24 24" fill="currentColor" class="size-5"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="size-5"><path d="M15 5l-7 7 7 7"/></svg>',
+  rew: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="size-5"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/><text x="12" y="15.5" font-size="7.5" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700">10</text></svg>',
+  fwd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="size-5"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/><text x="12" y="15.5" font-size="7.5" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700">10</text></svg>',
+  next: '<svg viewBox="0 0 24 24" fill="currentColor" class="size-5"><path d="M5 6.2v11.6a.8.8 0 0 0 1.2.7l9-5.8a.8.8 0 0 0 0-1.4l-9-5.8a.8.8 0 0 0-1.2.7ZM17 6h2v12h-2z"/></svg>',
+  chevron: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" class="size-4"><path d="M9 6l6 6-6 6"/></svg>',
+  ban: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="size-3.5"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>',
+  airplay: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" class="size-5"><path d="M6 17H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-2"/><path d="M12 15l5 6H7z" fill="currentColor"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-6"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+  folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+};
+
+function art(c, extra = '') {
+  const shapes = {
+    waves: `<div class="absolute inset-x-0 bottom-0 h-1/2" style="background:repeating-radial-gradient(ellipse at 50% 140%, rgb(255 255 255/.35) 0 6px, transparent 6px 22px)"></div>`,
+    sun: `<div class="absolute right-[14%] top-[18%] w-[34%] aspect-square rounded-full bg-white/50"></div><div class="absolute inset-x-0 bottom-0 h-[38%] bg-black/10"></div>`,
+    grid: `<div class="absolute inset-0" style="background-image:linear-gradient(rgb(255 255 255/.28) 1px,transparent 1px),linear-gradient(90deg,rgb(255 255 255/.28) 1px,transparent 1px);background-size:22px 22px"></div>`,
+    rings: `<div class="absolute left-1/2 top-1/2 w-[60%] aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full border-[10px] border-white/35"></div><div class="absolute left-1/2 top-1/2 w-[30%] aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/40"></div>`,
+    hex: `<div class="absolute left-[18%] top-[22%] w-[30%] aspect-square rotate-45 rounded-2xl bg-white/30"></div><div class="absolute right-[16%] bottom-[14%] w-[26%] aspect-square rotate-12 rounded-2xl bg-white/25"></div>`,
+    bars: `<div class="absolute inset-x-[12%] bottom-[18%] flex items-end gap-[6%] h-1/2">${[40,70,55,90,65].map(h=>`<div class="flex-1 rounded-t-md bg-white/40" style="height:${h}%"></div>`).join('')}</div>`,
+  };
+  return `<div class="overflow-hidden ${extra.includes("absolute") ? "" : "relative"} ${extra}" style="background:linear-gradient(135deg, ${c.c1}, ${c.c2})">${shapes[c.art]}</div>`;
+}
+
+function ring(p, size = 44, done = false) {
+  return `<div class="ring relative shrink-0 ${done ? 'done' : ''}" style="--p:${p};width:${size}px;height:${size}px"><span class="text-[11px] font-semibold ${done ? 'text-done' : 'text-ink'}">${done ? `<span class="text-[16px]">${icon.check}</span>` : p + '%'}</span></div>`;
+}
+
+function progressBar(p, cls = '') {
+  return `<div class="h-1.5 rounded-full bg-indigo/15 overflow-hidden ${cls}"><div class="h-full rounded-full bg-indigo" style="width:${p}%"></div></div>`;
+}
+
+function topBar({ phone, title = 'Videoportal', back, scanning }) {
+  if (phone) {
+    return `<div class="sticky top-0 z-10 px-4 pt-14 pb-2 ${back ? 'glass-strong !border-x-0 !border-t-0 !rounded-none' : ''}">
+      ${back ? `<div class="flex items-center justify-between"><button class="btn-glass !px-3 !h-10">${icon.back}<span class="text-[15px]">${back}</span></button><button class="btn-glass !w-10 !h-10 !p-0">${icon.more}</button></div>`
+      : `<div class="flex items-center justify-between"><span class="text-[13px] font-medium text-mute">${scanning ? '<span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-indigo animate-pulse"></span>Einlesen läuft · 12 von 31</span>' : 'Sonntag, 13. Dezember'}</span><button class="btn-glass !w-10 !h-10 !p-0" aria-label="Menü">${icon.more}</button></div><h1 class="large-title mt-1">${title}</h1>`}
+    </div>`;
+  }
+  return `<div class="sticky top-0 z-10 px-8 pt-8 pb-3">
+    <div class="glass rounded-full flex items-center gap-3 pl-6 pr-2 h-16">
+      ${back ? `<button class="btn !px-2 text-indigo">${icon.back}<span>${back}</span></button>` : `<span class="flex items-center gap-2.5"><span class="grid place-items-center size-8 rounded-[10px] bg-indigo text-white text-sm">${icon.play}</span><span class="text-[19px] font-semibold tracking-tight text-ink">${title}</span></span>`}
+      <span class="flex-1 text-[13px] text-mute">${scanning ? '<span class="inline-flex items-center gap-2 rounded-full bg-indigo-soft px-3 py-1.5 text-indigo font-medium"><span class="size-2 rounded-full bg-indigo animate-pulse"></span>Einlesen läuft · 12 von 31 Kursen</span>' : ''}</span>
+      ${back ? '' : `<button class="btn !bg-white/60 text-ink ${scanning ? 'opacity-40' : ''}">${icon.refresh}Neu einlesen</button><button class="btn text-mute">Abmelden</button>`}
+    </div>
+  </div>`;
+}
+
+// ---------- Ansichten ----------
+function home({ phone, scanning }) {
+  const hero = continueItems[0];
+  const heroCard = `
+    <a class="block glass rounded-[28px] p-2.5 ${phone ? '' : 'flex gap-5 items-stretch'}">
+      <div class="relative ${phone ? 'aspect-video' : 'w-[58%] aspect-video'} rounded-[20px] overflow-hidden">
+        ${art(hero.course, 'absolute inset-0')}
+        <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent"></div>
+        <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 grid place-items-center size-16 rounded-full bg-white/80 backdrop-blur text-indigo text-2xl shadow-lg">${icon.play}</span>
+        <div class="absolute inset-x-4 bottom-3.5 flex items-center gap-3 text-white text-[13px] font-medium">
+          <div class="flex-1 h-1.5 rounded-full bg-white/35 overflow-hidden"><div class="h-full bg-white rounded-full" style="width:${hero.p}%"></div></div>${hero.pos} / ${hero.dur}
+        </div>
+      </div>
+      <div class="${phone ? 'px-2.5 pt-3.5 pb-2' : 'flex-1 py-4 pr-4 flex flex-col'}">
+        <p class="text-[13px] font-semibold text-indigo">Weiterschauen</p>
+        <h3 class="mt-1 ${phone ? 'text-[20px] leading-6' : 'text-[26px] leading-8'} font-semibold tracking-tight text-ink">${hero.title}</h3>
+        <p class="mt-1.5 text-[15px] text-mute">${hero.course.title} · ${hero.chapter.replace('Kapitel 4 · ', 'Kap. 4, ')}</p>
+        ${phone ? '' : `<div class="mt-auto flex items-center gap-3"><button class="btn-primary">${icon.play}Fortsetzen bei ${hero.pos}</button><span class="text-[13px] text-mute">${hero.ago}</span></div>`}
+      </div>
+    </a>`;
+  const more = continueItems.slice(1).map(it => `
+    <a class="glass rounded-[22px] p-2 flex items-center gap-3 ${phone ? 'w-[300px] shrink-0' : 'flex-1'}">
+      <div class="relative w-[112px] aspect-video rounded-[14px] overflow-hidden shrink-0">${art(it.course, 'absolute inset-0')}
+        <div class="absolute inset-x-2 bottom-1.5 h-1 rounded-full bg-white/40"><div class="h-full rounded-full bg-white" style="width:${it.p}%"></div></div></div>
+      <div class="min-w-0 pr-2"><p class="text-[15px] font-semibold text-ink truncate">${it.title}</p><p class="text-[13px] text-mute truncate">${it.course.title}</p><p class="text-[12px] text-mute mt-0.5">noch ${it.dur === '11:20' ? '8' : '6'} Min · ${it.ago}</p></div>
+    </a>`).join('');
+  const grid = courses.map(c => {
+    const p = Math.round(c.watched / c.total * 100), done = c.watched === c.total;
+    return `<a class="glass rounded-[24px] p-2 block">
+      <div class="relative aspect-video rounded-[18px] overflow-hidden">${art(c, 'absolute inset-0')}
+        ${done ? `<span class="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-white/85 backdrop-blur px-2.5 py-1 text-[12px] font-semibold text-done">${icon.check} Abgeschlossen</span>` : ''}
+        ${c.watched === 0 ? `<span class="absolute left-2.5 top-2.5 rounded-full bg-white/85 backdrop-blur px-2.5 py-1 text-[12px] font-semibold text-indigo">Neu</span>` : ''}
+      </div>
+      <div class="flex items-center gap-3 px-2 pt-3 pb-2">
+        <div class="min-w-0 flex-1"><h3 class="text-[16px] leading-5 font-semibold text-ink line-clamp-2">${c.title}</h3><p class="mt-1 text-[13px] text-mute">${c.watched} von ${c.total} Videos</p></div>
+        ${ring(p, 42, done)}
+      </div>
+    </a>`;
+  }).join('');
+  const pad = phone ? 'px-4' : 'px-8';
+  return `${topBar({ phone, scanning })}
+    <div class="${pad} ${phone ? 'pt-2' : 'pt-4'} pb-12">
+      ${phone ? '' : '<h1 class="large-title mb-5">Guten Abend</h1>'}
+      ${heroCard}
+      <div class="mt-3 flex gap-3 ${phone ? 'overflow-x-auto scroll-x -mx-4 px-4' : ''}">${more}</div>
+      <div class="mt-9 mb-3.5 flex items-baseline justify-between"><h2 class="section-title">Kurse</h2><span class="text-[13px] text-mute">6 Kurse · 156 Videos</span></div>
+      <div class="grid ${phone ? 'grid-cols-1' : 'grid-cols-2'} gap-4">${grid}</div>
+    </div>`;
+}
+
+function videoRow(v, { compact } = {}) {
+  const [nr, title, dur, status, cur] = v;
+  const bad = status.startsWith('bad:'), done = status === 'done', pos = status.startsWith('pos:');
+  const p = pos ? status.split(':')[3] : 0;
+  return `<div class="flex items-center gap-3 px-3 py-2.5 ${cur ? 'bg-indigo-soft/80' : ''} ${bad ? 'opacity-70' : ''}">
+    <div class="relative ${compact ? 'w-[76px]' : 'w-[104px]'} aspect-video rounded-[10px] overflow-hidden shrink-0 ${bad ? 'grayscale' : ''}">${art(courses[0], 'absolute inset-0')}
+      ${cur ? `<span class="absolute inset-0 grid place-items-center bg-black/20 text-white">${icon.play}</span>` : ''}
+      ${pos ? `<div class="absolute inset-x-1.5 bottom-1 h-1 rounded-full bg-white/40"><div class="h-full rounded-full bg-white" style="width:${p}%"></div></div>` : ''}
+    </div>
+    <div class="min-w-0 flex-1">
+      <p class="text-[15px] leading-5 font-medium ${cur ? 'text-indigo' : 'text-ink'} ${compact ? 'line-clamp-2' : 'truncate'}">${nr ? `<span class="text-mute font-normal mr-1.5">${nr}</span>` : ''}${title}</p>
+      <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-mute">
+        ${bad ? `<span class="inline-flex items-center gap-1 rounded-full bg-[#FFE9E7] px-2 py-0.5 text-[12px] font-medium text-[#D93025]">${icon.ban}Nicht abspielbar</span><span class="${compact ? 'hidden' : ''}">${status.slice(4)}</span>` : `<span>${dur}</span>`}
+        ${pos ? `<span class="text-indigo font-medium">· noch 6 Min</span>` : ''}
+        ${!nr && !bad ? '<span class="rounded-full bg-black/5 px-2 py-0.5 text-[12px]">ohne Nummer</span>' : ''}
+      </div>
+    </div>
+    ${bad ? '' : done ? `<span class="grid place-items-center size-11 shrink-0"><span class="grid place-items-center size-6 rounded-full bg-done text-white text-[12px]">${icon.check}</span></span>`
+      : `<span class="grid place-items-center size-11 shrink-0"><span class="size-6 rounded-full border-2 border-black/15"></span></span>`}
+  </div>`;
+}
+
+function course({ phone }) {
+  const c = courses[0];
+  const pad = phone ? 'px-4' : 'px-8';
+  return `${topBar({ phone, back: phone ? 'Kurse' : 'Alle Kurse' })}
+  <div class="${pad} pt-3 pb-12">
+    <div class="glass rounded-[28px] p-2.5 ${phone ? '' : 'flex gap-6 items-center'}">
+      <div class="relative ${phone ? 'aspect-video' : 'w-[46%] aspect-video'} rounded-[20px] overflow-hidden shrink-0">${art(c, 'absolute inset-0')}</div>
+      <div class="${phone ? 'px-2 pt-4 pb-2' : 'flex-1 pr-4'}">
+        <h1 class="${phone ? 'text-[26px] leading-8' : 'large-title'} font-bold tracking-tight text-ink">${c.title}</h1>
+        <p class="mt-1.5 text-[15px] text-mute">6 Kapitel · 24 Videos · 4 Std 52 Min</p>
+        <div class="mt-4 flex items-center gap-3">${progressBar(71, 'flex-1')}<span class="text-[13px] font-semibold text-ink">17 von 24</span></div>
+        <button class="btn-primary mt-5 ${phone ? 'w-full' : ''}">${icon.play}Weiter mit 4.3</button>
+      </div>
+    </div>
+    ${chapters.map((ch, i) => `
+      <div class="mt-7 mb-2 px-1 flex items-baseline justify-between"><h2 class="text-[17px] font-semibold text-ink">${ch.title}</h2><span class="text-[13px] text-mute">${i ? '3 von 6 gesehen' : 'Alle gesehen'}</span></div>
+      <div class="group-list">${ch.videos.map(v => videoRow(v)).join('')}</div>`).join('')}
+  </div>`;
+}
+
+function controls(phone) {
+  return `<div class="glass rounded-full p-1.5 flex items-center gap-1.5 ${phone ? '' : ''}">
+    <button class="btn !bg-white/70 ${phone ? '!px-0 !w-11' : ''}" aria-label="−10 s">${icon.rew}${phone ? '' : '<span>−10 s</span>'}</button>
+    <button class="btn !bg-white/70 ${phone ? '!px-0 !w-11' : ''}" aria-label="+10 s">${icon.fwd}${phone ? '' : '<span>+10 s</span>'}</button>
+    <button class="btn !bg-white/70 font-semibold tabular-nums !px-3.5">1,25×<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" class="size-3.5 text-mute"><path d="M7 10l5 5 5-5"/></svg></button>
+    <label class="btn !px-2.5 text-ink"><span class="relative inline-block w-[34px] h-5 rounded-full bg-black/15"><span class="absolute left-0.5 top-0.5 size-4 rounded-full bg-white shadow"></span></span>${phone ? '<span class="text-[13px]">Gesehen</span>' : 'Gesehen'}</label>
+    <span class="flex-1"></span>
+    <button class="btn-primary ${phone ? '!px-0 !w-11' : ''}" aria-label="Weiter">${icon.next}${phone ? '' : 'Weiter'}</button>
+  </div>`;
+}
+
+function player({ phone, autoplay, tempoOpen }) {
+  const c = courses[0];
+  const screen = `<div class="relative aspect-video ${phone ? 'rounded-[18px]' : 'rounded-[24px]'} overflow-hidden bg-black shadow-[0_24px_60px_-24px_rgb(20_30_60/.6)]">
+    ${art(c, 'absolute inset-0 opacity-90')}
+    ${autoplay ? `<div class="absolute inset-0 bg-black/45 backdrop-blur-md grid place-items-center">
+        <div class="text-center text-white px-6">
+          <div class="relative mx-auto size-[74px]"><svg viewBox="0 0 80 80" class="absolute inset-0 -rotate-90"><circle cx="40" cy="40" r="35" fill="none" stroke="rgb(255 255 255/.25)" stroke-width="6"/><circle cx="40" cy="40" r="35" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="88"/></svg><span class="absolute inset-0 grid place-items-center text-[28px] font-semibold tabular-nums">3</span></div>
+          <p class="mt-4 text-[13px] text-white/75">Als Nächstes</p>
+          <p class="text-[${phone ? 17 : 22}px] font-semibold">4.4 DNS zwischen Containern</p>
+          <div class="mt-4 flex justify-center gap-2"><button class="btn bg-white/20 text-white backdrop-blur">Abbrechen</button><button class="btn bg-white text-ink">${icon.play}Jetzt abspielen</button></div>
+        </div></div>`
+      : `<div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/60 to-transparent flex items-center gap-3 text-white text-[13px]">
+          <span class="text-lg">${icon.play}</span><span class="tabular-nums">08:12</span><div class="flex-1 h-1.5 rounded-full bg-white/35"><div class="h-full w-[56%] rounded-full bg-white"></div></div><span class="tabular-nums">14:40</span>${icon.airplay}</div>`}
+  </div>`;
+  const tempo = tempoOpen ? `<div class="absolute z-20 ${phone ? 'left-[108px] top-[372px]' : 'left-[262px] top-[704px]'} glass-strong rounded-2xl p-1.5 w-40">
+      ${['0,75×','1×','1,25×','1,5×','1,75×','2×'].map(r => `<div class="flex items-center justify-between h-11 px-3 rounded-xl text-[15px] ${r === '1,25×' ? 'bg-indigo-soft text-indigo font-semibold' : 'text-ink'}">${r}${r === '1,25×' ? icon.check : ''}</div>`).join('')}
+    </div>` : '';
+  const outline = `<div class="group-list">${chapters[1].videos.map(v => videoRow(v, { compact: true })).join('')}</div>`;
+  const title = `<div class="${phone ? 'mt-4' : 'mt-5'}"><p class="text-[13px] font-semibold text-indigo">${c.title} · Kapitel 4</p><h1 class="${phone ? 'text-[22px] leading-7' : 'text-[28px] leading-9'} font-bold tracking-tight text-ink mt-0.5">4.3 Bridge- und Host-Netzwerk</h1></div>`;
+  if (phone) return `${topBar({ phone, back: 'Kurs' })}<div class="px-4 pt-3 pb-10">${screen}${title}<div class="mt-4">${controls(true)}</div><h2 class="mt-7 mb-2 px-1 text-[17px] font-semibold text-ink">Kapitel 4 · Netzwerke</h2>${outline}</div>${tempo}`;
+  return `${topBar({ phone, back: 'Docker für Einsteiger' })}<div class="px-8 pt-3 pb-10">${screen}${title}<div class="mt-4">${controls(false)}</div>
+    <div class="mt-8 mb-2 px-1 flex items-baseline justify-between"><h2 class="text-[17px] font-semibold text-ink">Kapitel 4 · Netzwerke</h2><span class="text-[13px] text-mute">Video 3 von 6</span></div>${outline}</div>${tempo}`;
+}
+
+function login({ phone }) {
+  return `<div class="absolute inset-0 grid place-items-center px-6">
+    <div class="glass-strong rounded-[32px] p-8 w-full max-w-[400px] text-center">
+      <span class="mx-auto grid place-items-center size-16 rounded-[20px] bg-indigo text-white text-2xl shadow-[0_12px_30px_-10px_#5856D6]">${icon.play}</span>
+      <h1 class="mt-5 text-[28px] font-bold tracking-tight text-ink">Videoportal</h1>
+      <p class="mt-1 text-[15px] text-mute">Mit Passwort anmelden</p>
+      <div class="mt-6 text-left"><label class="text-[13px] font-medium text-ink px-1">Passwort</label>
+        <div class="mt-1.5 h-12 rounded-2xl bg-white border border-line px-4 flex items-center text-[17px] tracking-[0.3em] text-ink shadow-[inset_0_1px_2px_rgb(0_0_0/.04)]">••••••••</div>
+        <p class="mt-2 px-1 text-[13px] text-[#D93025]">Passwort falsch. Bitte erneut eingeben.</p></div>
+      <button class="btn-primary w-full mt-5 !h-12">Anmelden</button>
+      <p class="mt-4 text-[12px] text-mute">Du bleibst ein Jahr angemeldet.</p>
+    </div></div>`;
+}
+
+function empty({ phone }) {
+  return `${topBar({ phone })}<div class="px-4 pt-6">
+    <div class="glass rounded-[28px] p-7 text-center">
+      <span class="mx-auto grid place-items-center size-16 rounded-[20px] bg-indigo-soft text-indigo">${icon.folder}</span>
+      <h2 class="mt-4 text-[20px] font-semibold text-ink">Noch keine Kurse</h2>
+      <p class="mt-2 text-[15px] leading-[22px] text-mute">Kopiere Kursordner nach <code class="rounded-md bg-black/5 px-1.5 py-0.5 text-[13px] text-ink">/kurse</code>. Videos brauchen ein Nummernpräfix, z.&nbsp;B. <code class="rounded-md bg-black/5 px-1.5 py-0.5 text-[13px] text-ink">01 Einführung.mp4</code>.</p>
+      <button class="btn-primary mt-5 w-full">${icon.refresh}Neu einlesen</button>
+    </div></div>`;
+}
+
+// ---------- Artboards ----------
+const boards = {
+  ipad: [
+    ['Startseite', home, {}], ['Startseite – Einlesen läuft', home, { scanning: true }], ['Kurs', course, {}],
+    ['Video', player, {}], ['Video – Tempo-Auswahl offen', player, { tempoOpen: true }], ['Video – Autoplay-Countdown', player, { autoplay: true }], ['Login', login, {}],
+  ],
+  iphone: [
+    ['Startseite', home, {}], ['Kurs', course, {}], ['Video', player, {}], ['Video – Tempo-Auswahl offen', player, { tempoOpen: true }],
+    ['Video – Autoplay-Countdown', player, { autoplay: true }], ['Leer – kein Kurs gefunden', empty, {}], ['Login – Fehler', login, {}],
+  ],
+};
+for (const [device, list] of Object.entries(boards)) {
+  const row = document.querySelector(`#${device} [data-row]`);
+  const phone = device === 'iphone';
+  const [w, h] = phone ? [390, 844] : [1024, 1366];
+  for (const [label, fn, opts] of list) {
+    const wrap = document.createElement('div');
+    wrap.innerHTML = `<p class="frame-label">${phone ? 'iPhone' : 'iPad'} · ${label}</p>
+      <div class="artboard" style="width:${w}px;height:${h}px"><div class="atmo"><i></i></div>
+        <div class="relative z-[1] h-full overflow-hidden">${fn({ phone, ...opts })}</div></div>`;
+    row.append(wrap);
+  }
+}
+</script>
+</body>
+</html>
