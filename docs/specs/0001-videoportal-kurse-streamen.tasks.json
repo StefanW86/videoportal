@@ -11,9 +11,9 @@
     "REQ-19"
    ],
    "model": "opus",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "97c3ec2",
+   "notes": "Low: tests/integration/fixtures.test.ts:43 ffprobe-Format nach Red-Commit geändert (csv lieferte \"ac3,\"), Assertion unverändert – begründet, kein Fix."
   },
   {
    "id": "T02",
@@ -28,9 +28,9 @@
     "REQ-19"
    ],
    "model": "opus",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "dd98c0a",
+   "notes": "Review-Fixes: parallele Sperre, Steuerzeichen in next, MEDIA_SECRET-Pflicht, Client-IP per Eingangsport (nginx 80 = Tunnel, 8080 = LAN, HOST_PORT→8080). Low: nginx/default.conf.template:1 X-Forwarded-Proto wird auf 8080 vom Client übernommen (nur eigenes Cookie betroffen). T10: cloudflared → http://web:80."
   },
   {
    "id": "T03",
@@ -46,9 +46,9 @@
     "REQ-06"
    ],
    "model": "sonnet",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "8793c0f",
+   "notes": "syncCatalog async; queries mit optionalem db-Parameter."
   },
   {
    "id": "T04",
@@ -63,9 +63,9 @@
     "REQ-06"
    ],
    "model": "opus",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "03b8269",
+   "notes": "Review ohne Befunde. Scan-Tests: Temp-DB je Datei."
   },
   {
    "id": "T05",
@@ -79,9 +79,9 @@
     "REQ-22"
    ],
    "model": "sonnet",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "ba5e083",
+   "notes": "Low: tests/integration/nginx.test.ts:107-110 Traversal-Fall mit gültiger Endung (/media/x/..%2F..%2Fsecret.mp4) fehlt. web-Mounts jetzt /srv/kurse, /srv/cache; error_page 400 =404."
   },
   {
    "id": "T06",
@@ -97,9 +97,9 @@
     "REQ-19"
    ],
    "model": "sonnet",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "5802276",
+   "notes": "Fix: Kursraster min-[600px]:2 / min-[900px]:3 Spalten (für Weiterschauen in T08 übernehmen). Low: tests/e2e/browse.spec.ts:24 Heading-Level nach Test-Commit auf 2 geändert (h1 im Header). E2E-Lauf einmal an belegtem Host-Port gescheitert (Abschluss beobachten)."
   },
   {
    "id": "T07",
@@ -114,9 +114,9 @@
     "REQ-19"
    ],
    "model": "sonnet",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "9065bc9",
+   "notes": "Fix: echter HTTP 404 für /video und /kurs (Suspense+connection raus, cacheComponents aus). Low: components/player/usePlayer.ts video.play() ohne catch; tests/e2e/player.spec.ts Breadcrumb-/Alert-Erwartung nach Test-Commit gelockert ([data-slot=alert] statt Rolle)."
   },
   {
    "id": "T08",
@@ -131,9 +131,9 @@
     "REQ-15"
    ],
    "model": "sonnet",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "eb33539",
+   "notes": "Entschieden: E2E pausiert bei ≈2 s (REQ-14 bei 8-s-Fixtures); „x von y“ zählt nur abspielbare. Fix: Gesehen aus im Player setzt currentTime=0. Low: app/api/watched/[videoId]/route.ts:10 akzeptiert nicht abspielbare Videos (Kapitelzähler app/kurs/[kursId]/page.tsx zählt watched ohne playable-Filter); tests/e2e/progress.spec.ts:104 prüft pagehide/sendBeacon nicht."
   },
   {
    "id": "T09",
@@ -147,9 +147,9 @@
     "REQ-16"
    ],
    "model": "sonnet",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "84d5e16",
+   "notes": "Review ohne Befunde, Overlay per Screenshot auf allen Geräten geprüft. Flake: scripts/e2e-lib.sh:17 free_ports wählt 20000–60000, überschneidet ephemeren Bereich → „address already in use“ (3× beobachtet); ipad-quer autoplay einmal Timeout."
   },
   {
    "id": "T10",
@@ -164,13 +164,13 @@
     "REQ-23"
    ],
    "model": "sonnet",
-   "status": "todo",
-   "commit": null,
-   "notes": ""
+   "status": "done",
+   "commit": "fa45ef7",
+   "notes": "Fix: /cloudflare ignoriert, Test auf fremdes Deploy-Repo entfernt, README password-hash im Dev-Checkout. Deploy-Eintrag (Diff /tmp/deploy-videoportal.diff, vom Review geprüft) bei Integration per gh api in swdhomelab/deploy setzen. Workaround-Klon ~/dev/swdhomelab-deploy vom Nutzer zu löschen."
   }
  ],
  "closing": {
-  "status": "todo",
-  "notes": ""
+  "status": "done",
+  "notes": "T01–T10 done. Abschluss: Diät, Code-Review medium (High: .MP4 404, Faststart-Endlosschleife; Medium: Scan-Abbruch bei kaputtem Eintrag, Speicher-ID beim Videowechsel; Lows) und UI-Walk (Touch-Ziele, +10 s am Ende) behoben; Flake „ungesehen“ = WebKit spielt nach Sprung vom Ende → load(). Security-Review: keine High/Medium. Abschlussprüfung: 160 Unit/Int, 65 E2E auf 3 Geräten, nginx, frischer Clone grün. Offen: AirPlay/Vollbild/Tunnel am echten Gerät; Deploy-Eintrag per gh api bei Integration."
  }
 }

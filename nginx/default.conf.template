@@ -1,0 +1,65 @@
+map $http_x_forwarded_proto $forwarded_proto {
+    default $http_x_forwarded_proto;
+    '' $scheme;
+}
+
+# Port 80 ist nur im Compose-Netz erreichbar (cloudflared → http://web:80) und übernimmt
+# CF-Connecting-IP; Port 8080 ist der veröffentlichte LAN-Eingang, Client-Header zählen dort nicht.
+map "$server_port:$http_cf_connecting_ip" $client_ip {
+    "~^80:(?<cf>[^,\s]+)" $cf;
+    default $remote_addr;
+}
+
+server {
+    listen 80;
+    listen 8080;
+
+    gzip off;
+
+    # ".." über die Wurzel hinaus lehnt nginx schon beim Parsen mit 400 ab; für Medienpfade zählt 404.
+    error_page 400 =404 /nicht-gefunden;
+    location = /nicht-gefunden { internal; return 404; }
+
+    # secure_link prüft über $uri (dekodiert, normalisiert) – wie signMediaUrl; ohne Cookie (AirPlay).
+    # try_files mit zwei Wurzeln: Remux-Kopie vor Original; ".." löst nginx schon im $uri auf.
+    location ~* ^/media/(?<rel>.+\.(?:mp4|m4v|mov))$ {
+        secure_link $arg_s,$arg_e;
+        secure_link_md5 "$secure_link_expires$uri ${MEDIA_SECRET}";
+        if ($secure_link = "") { return 403; }
+        if ($secure_link = "0") { return 410; }
+
+        # types vergleicht die Endung ohne Rücksicht auf Groß-/Kleinschreibung (nginx lowercased sie).
+        types {
+            video/mp4 mp4 m4v;
+            video/quicktime mov;
+        }
+        root /srv;
+        try_files /cache/remux/$rel /kurse/$rel =404;
+        add_header Cache-Control no-cache;
+    }
+
+    location ~ ^/thumbs/.+\.jpg$ {
+        secure_link $arg_s,$arg_e;
+        secure_link_md5 "$secure_link_expires$uri ${MEDIA_SECRET}";
+        if ($secure_link = "") { return 403; }
+        if ($secure_link = "0") { return 410; }
+
+        root /srv;
+        try_files /cache$uri =404;
+        add_header Cache-Control no-cache;
+    }
+
+    location / {
+        # Alles unter /media und /thumbs, was oben nicht passt (Endung, Verzeichnis, aufgelöstes ".."), gehört nicht der App.
+        if ($request_uri ~ ^/(media|thumbs)/) { return 404; }
+
+        client_max_body_size 1m;
+        proxy_pass http://app:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-For $client_ip;
+        proxy_set_header X-Forwarded-Proto $forwarded_proto;
+        proxy_set_header CF-Connecting-IP $client_ip;
+        proxy_set_header X-Real-IP $client_ip;
+    }
+}

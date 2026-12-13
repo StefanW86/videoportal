@@ -1,0 +1,58 @@
+name: videoportal
+
+services:
+  init:
+    image: busybox:stable
+    # Docker legt einen fehlenden Bind-Ordner als root an; dann dem Host-Nutzer übergeben.
+    command: sh -c '[ "$$(stat -c %u /kurse)" != 0 ] || chown 1000:1000 /kurse'
+    volumes:
+      - ${KURSE_HOST_DIR:-./kurse}:/kurse
+
+  app:
+    build: .
+    image: ${APP_IMAGE:-videoportal-app}
+    restart: unless-stopped
+    environment:
+      APP_PASSWORD_HASH: ${APP_PASSWORD_HASH:-}
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      MEDIA_SECRET: ${MEDIA_SECRET:-}
+    volumes:
+      - data:/data
+      - ${KURSE_HOST_DIR:-./kurse}:/kurse:ro
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+  web:
+    image: nginx:1-alpine
+    restart: unless-stopped
+    environment:
+      MEDIA_SECRET: ${MEDIA_SECRET:-}
+    ports:
+      - ${HOST_PORT:-8098}:8080
+    volumes:
+      - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ${KURSE_HOST_DIR:-./kurse}:/srv/kurse:ro
+      - type: volume
+        source: data
+        target: /srv/cache
+        read_only: true
+        volume:
+          subpath: cache
+    depends_on:
+      app:
+        condition: service_healthy
+
+  # Nur Prod (COMPOSE_PROFILES=tunnel); Public Hostname im Dashboard -> http://web:80
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: [tunnel]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    restart: unless-stopped
+    depends_on:
+      - web
+
+volumes:
+  data:

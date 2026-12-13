@@ -1,0 +1,13 @@
+node_modules
+.next
+next-env.d.ts
+*.tsbuildinfo
+.env
+.env.preview
+kurse/
+data/
+tests/fixtures/kurse/
+test-results/
+playwright-report/
+.e2e*
+/cloudflare
