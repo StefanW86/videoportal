@@ -1,13 +1,4 @@
-import Link from 'next/link';
-import { breadcrumbLinkClass } from '@/components/breadcrumbLink';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb';
+import { HeaderBreadcrumb } from '@/components/HeaderBreadcrumb';
 
 export function VideoBreadcrumb({
   courseId,
@@ -22,28 +13,13 @@ export function VideoBreadcrumb({
   onLeave?: () => void;
 }) {
   return (
-    <Breadcrumb className="mb-4">
-      <BreadcrumbList>
-        <BreadcrumbItem>
-          <BreadcrumbLink asChild>
-            <Link href="/" onClick={onLeave} className={breadcrumbLinkClass}>
-              Kurse
-            </Link>
-          </BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbSeparator />
-        <BreadcrumbItem>
-          <BreadcrumbLink asChild>
-            <Link href={`/kurs/${courseId}`} onClick={onLeave} className={breadcrumbLinkClass}>
-              {courseTitle}
-            </Link>
-          </BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbSeparator />
-        <BreadcrumbItem>
-          <BreadcrumbPage>{title}</BreadcrumbPage>
-        </BreadcrumbItem>
-      </BreadcrumbList>
-    </Breadcrumb>
+    <HeaderBreadcrumb
+      links={[
+        { href: '/', label: 'Kurse' },
+        { href: `/kurs/${courseId}`, label: courseTitle },
+      ]}
+      page={title}
+      onLeave={onLeave}
+    />
   );
 }

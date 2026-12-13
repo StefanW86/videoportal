@@ -15,12 +15,13 @@ export default async function Page({ params }: { params: Promise<{ videoId: stri
   if (!video.playable) {
     return (
       <>
-        <Header />
-        <VideoBreadcrumb
-          courseId={video.courseId}
-          courseTitle={video.courseTitle}
-          title={video.title}
-        />
+        <Header>
+          <VideoBreadcrumb
+            courseId={video.courseId}
+            courseTitle={video.courseTitle}
+            title={video.title}
+          />
+        </Header>
         <Alert variant="destructive">
           <AlertTitle>Nicht abspielbar</AlertTitle>
           <AlertDescription>{video.reason}</AlertDescription>
@@ -35,10 +36,5 @@ export default async function Page({ params }: { params: Promise<{ videoId: stri
     src: v.playable ? signMediaUrl('media', v.relPath, now) : null,
     thumbSrc: v.playable && v.thumbDone ? signMediaUrl('thumbs', `${v.relPath}.jpg`, now) : null,
   }));
-  return (
-    <>
-      <Header />
-      <Player videos={videos} initialId={videoId} initialRate={getPlaybackRate()} />
-    </>
-  );
+  return <Player videos={videos} initialId={videoId} initialRate={getPlaybackRate()} />;
 }

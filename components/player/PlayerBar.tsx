@@ -75,7 +75,7 @@ export function PlayerBar({
       <Button
         aria-label="Weiter"
         disabled={!hasNext}
-        className={`${buttonClass} ml-auto bg-blue-600 text-white hover:bg-blue-700`}
+        className={`${buttonClass} ml-auto`}
         onClick={onNext}
       >
         <SkipForward />

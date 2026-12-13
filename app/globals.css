@@ -5,6 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --color-done: var(--done);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -46,25 +48,26 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --radius: 1rem;
+  --background: #f2f4f9;
+  --foreground: #0e1525;
+  --card: rgb(255 255 255 / 0.7);
+  --card-foreground: #0e1525;
+  --popover: rgb(255 255 255 / 0.85);
+  --popover-foreground: #0e1525;
+  --primary: #5856d6;
+  --primary-foreground: #ffffff;
+  --secondary: rgb(15 23 42 / 0.05);
+  --secondary-foreground: #0e1525;
+  --muted: rgb(15 23 42 / 0.05);
+  --muted-foreground: #6b7385;
+  --accent: #ecebff;
+  --accent-foreground: #5856d6;
+  --destructive: #d93025;
+  --border: rgb(15 23 42 / 0.08);
+  --input: rgb(15 23 42 / 0.12);
+  --ring: #5856d6;
+  --done: #34c759;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -80,11 +83,19 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
+/* Milchglas: halbtransparentes Weiß über den Farbflächen des Hintergrunds. */
+@utility glass {
+  @apply border border-white/80 bg-white/70 shadow-[0_1px_0_rgb(255_255_255/0.9)_inset,0_8px_30px_-12px_rgb(30_41_80/0.18)] backdrop-blur-xl;
+}
+@utility glass-strong {
+  @apply border border-white bg-white/85 shadow-[0_12px_40px_-16px_rgb(30_41_80/0.28)] backdrop-blur-2xl;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background font-sans text-foreground;
   }
 }

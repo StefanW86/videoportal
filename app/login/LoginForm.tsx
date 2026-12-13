@@ -40,7 +40,7 @@ export function LoginForm() {
           className="h-11 text-base md:text-base"
         />
       </div>
-      <Button type="submit" className="h-11 bg-blue-600 text-base hover:bg-blue-700">
+      <Button type="submit" className="h-11 text-base">
         Anmelden
       </Button>
       {error && (

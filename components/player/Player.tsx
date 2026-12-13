@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
+import { Header } from '@/components/Header';
 import { AutoplayOverlay } from './AutoplayOverlay';
 import { CourseOutline } from './CourseOutline';
 import { PlayerBar } from './PlayerBar';
@@ -16,12 +17,14 @@ export function Player(props: { videos: PlayerVideo[]; initialId: string; initia
   const { current } = player;
   return (
     <>
-      <VideoBreadcrumb
-        courseId={current.courseId}
-        courseTitle={current.courseTitle}
-        title={current.title}
-        onLeave={player.saveCurrent}
-      />
+      <Header>
+        <VideoBreadcrumb
+          courseId={current.courseId}
+          courseTitle={current.courseTitle}
+          title={current.title}
+          onLeave={player.saveCurrent}
+        />
+      </Header>
       <div className="grid gap-4 pb-6 min-[900px]:grid-cols-[2fr_1fr]">
         <div className="min-w-0 space-y-3">
           <div>

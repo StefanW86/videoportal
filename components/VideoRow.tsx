@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 const rowClass = 'flex items-center gap-3 rounded-lg p-2';
 
 function Status({ video }: { video: VideoItem }) {
-  if (video.watched) return <Check aria-label="gesehen" className="size-4 text-blue-600" />;
+  if (video.watched) return <Check aria-label="gesehen" className="size-4 text-done" />;
   if (video.position > 0 && video.duration) {
     return (
       <span className="flex items-center gap-2 text-xs text-muted-foreground">

@@ -4,15 +4,7 @@ import { Header } from '@/components/Header';
 import { WatchedToggle } from '@/components/WatchedToggle';
 import { Thumb } from '@/components/Thumb';
 import { VideoRow } from '@/components/VideoRow';
-import { breadcrumbLinkClass } from '@/components/breadcrumbLink';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb';
+import { HeaderBreadcrumb } from '@/components/HeaderBreadcrumb';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { signMediaUrl } from '@/lib/auth/mediaUrl';
@@ -36,22 +28,9 @@ export default async function CoursePage({ params }: { params: Promise<{ kursId:
 
   return (
     <>
-      <Header />
-      <Breadcrumb className="mb-4">
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink asChild>
-              <Link href="/" className={breadcrumbLinkClass}>
-                Kurse
-              </Link>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage>{course.title}</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
+      <Header>
+        <HeaderBreadcrumb links={[{ href: '/', label: 'Kurse' }]} page={course.title} />
+      </Header>
       <div className="mb-6 flex items-center gap-4">
         <Thumb src={cover ? thumb(cover) : null} className="w-24 shrink-0 rounded-md sm:w-40" />
         <div className="min-w-0 flex-1 space-y-2">
@@ -61,7 +40,7 @@ export default async function CoursePage({ params }: { params: Promise<{ kursId:
           </p>
           <Progress value={playable.length ? (watched / playable.length) * 100 : 0} />
           {resume && (
-            <Button asChild className="h-11 bg-blue-600 text-white hover:bg-blue-700">
+            <Button asChild className="h-11">
               <Link href={`/video/${resume.video.id}`}>
                 {resume.fromStart ? 'Von vorn' : 'Fortsetzen'}
               </Link>
