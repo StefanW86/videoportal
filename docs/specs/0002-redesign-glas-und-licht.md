@@ -1,6 +1,6 @@
 # 0002 – Spec: Redesign „Glas & Licht“
 
-- **Status:** In Progress · **Datum:** 2026-12-13
+- **Status:** Done · **Datum:** 2026-12-13
 - **Quelle:** Interview vom 2026-12-13 · **Fortschritt:** [tasks.json](0002-redesign-glas-und-licht.tasks.json)
 - **Größe:** klein (5 Aufgaben; nur UI und Lese-Abfragen, ~500 Zeilen, keine externe Integration) → eine Session
 - **Umsetzung:** Skill `stefan:implement` (TDD, Reviews, Abschluss), Branch `feature/0002-redesign-glas-und-licht`
