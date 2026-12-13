@@ -1,5 +1,11 @@
 import { expect, test } from 'vitest';
-import { formatDayDate, formatDuration, formatLastSeen, greeting } from '../../lib/format';
+import {
+  formatDayDate,
+  formatDuration,
+  formatLastSeen,
+  formatTotalDuration,
+  greeting,
+} from '../../lib/format';
 
 test('formatDuration: m:ss, ab einer Stunde h:mm:ss', () => {
   expect(formatDuration(5)).toBe('0:05');
@@ -49,4 +55,11 @@ test('formatLastSeen: über den Jahreswechsel', () => {
   const now = at('2027-01-02T12:00:00Z');
   expect(formatLastSeen(at('2026-12-31T12:00:00Z'), now)).toBe('Vor 2 Tagen');
   expect(formatLastSeen(at('2026-12-01T12:00:00Z'), now)).toBe('1.12.2026');
+});
+
+test('formatTotalDuration: Stunden und Minuten', () => {
+  expect(formatTotalDuration(0)).toBe('0 Min');
+  expect(formatTotalDuration(3120)).toBe('52 Min');
+  expect(formatTotalDuration(17520)).toBe('4 Std 52 Min');
+  expect(formatTotalDuration(3600)).toBe('1 Std');
 });
