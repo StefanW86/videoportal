@@ -47,6 +47,7 @@ test('iPhone: Gesehen-Kreis am Rand der Tippfläche schaltet um, Zähler ändert
   const heading = chapter(page, 'Vertiefung').getByRole('heading', { level: 3 });
   await expect(heading).toContainText('0/3 gesehen');
   const toggle = row(page, 'Lang').getByRole('button', { name: 'Gesehen' });
+  await toggle.scrollIntoViewIfNeeded();
   const box = (await toggle.boundingBox())!;
   expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
 

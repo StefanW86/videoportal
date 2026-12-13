@@ -68,3 +68,12 @@ export function formatLastSeen(updatedAt: number, now: number): string {
   if (days < 14) return 'Letzte Woche';
   return y === ny ? `${d}.${m}.` : `${d}.${m}.${y}`;
 }
+
+/** Gesamtdauer, z. B. „4 Std 52 Min“, unter einer Stunde „52 Min“. */
+export function formatTotalDuration(seconds: number): string {
+  const minutes = Math.round(seconds / 60);
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 0) return `${m} Min`;
+  return m ? `${h} Std ${m} Min` : `${h} Std`;
+}
