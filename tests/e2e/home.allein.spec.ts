@@ -6,7 +6,7 @@ const BEGUN = [
   catalogId('01 Grundlagen/01 Einstieg/02 Überblick.mp4'),
   catalogId('01 Grundlagen/02 Vertiefung/02 Ohne Faststart.mp4'),
 ];
-const onDevice = (name: string) => test.info().project.name === name;
+const onDevice = (name: string) => test.info().project.name.startsWith(name);
 const isPad = () => !onDevice('iphone');
 const section = (page: Page) => page.getByRole('region', { name: 'Weiterschauen' });
 const setPositions = (request: APIRequestContext, position: number) =>
@@ -25,7 +25,7 @@ test('Hero: zuletzt gesehen „Heute“, iPad „Fortsetzen bei“, Tap auf den 
   await expect(hero).toContainText('Weiterschauen');
   await expect(hero).toContainText('Heute');
   if (isPad()) await expect(hero).toContainText(/Fortsetzen bei \d+:\d\d/);
-  const href = await hero.locator('xpath=ancestor::a').getAttribute('href');
+  const href = await hero.getAttribute('href');
 
   await hero.getByRole('heading', { level: 3 }).tap();
   await expect(page).toHaveURL(new RegExp(`${href}$`));

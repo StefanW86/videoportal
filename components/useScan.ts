@@ -16,6 +16,11 @@ async function fetchStatus(init?: RequestInit): Promise<ScanStatus | null> {
   }
 }
 
+const START_EVENT = 'videoportal:scan-start';
+
+/** Startet das Einlesen; ausgeführt vom `useScan` der Kopfleiste, damit nur sie den Status hält. */
+export const startScan = () => window.dispatchEvent(new Event(START_EVENT));
+
 /** Scan-Status der API; fragt nur während `running` alle 2 s nach und lädt danach die Seite neu. */
 export function useScan() {
   const router = useRouter();
@@ -37,11 +42,12 @@ export function useScan() {
     return () => clearInterval(timer);
   }, [running, router]);
 
-  // 409 (läuft schon) liefert denselben Status wie 202.
-  async function start() {
-    const next = await fetchStatus({ method: 'POST' });
-    if (next) setStatus(next);
-  }
+  useEffect(() => {
+    // 409 (läuft schon) liefert denselben Status wie 202.
+    const start = () => fetchStatus({ method: 'POST' }).then((next) => next && setStatus(next));
+    window.addEventListener(START_EVENT, start);
+    return () => window.removeEventListener(START_EVENT, start);
+  }, []);
 
-  return { status, running, start };
+  return { status, running, start: startScan };
 }

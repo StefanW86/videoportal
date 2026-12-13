@@ -143,7 +143,7 @@ test('continueWatching: begonnene, nicht gesehene, nicht abspielbare ausgenommen
 
 test('continueWatching: liefert updatedAt', () => {
   db.prepare(
-    'INSERT INTO progress (rel_path, position, watched, updated_at) VALUES (?, 3, 0, 1234)',
+    'INSERT INTO progress (rel_path, position, watched, updated_at) VALUES (?, 3, 0, 1234567)',
   ).run(rel(GRUNDLAGEN, '01 Einstieg', '01 Begrüßung.mp4'));
   expect(continueWatching(3, db)[0].updatedAt).toBe(1234);
 });

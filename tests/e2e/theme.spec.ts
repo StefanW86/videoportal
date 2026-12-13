@@ -17,10 +17,7 @@ test('Startseite: Glas-Kopfleiste und heller Hintergrund', async ({ page }) => {
 
 test('Kursseite: Breadcrumb in der Leiste, Hauptaktion im Akzent', async ({ page }) => {
   await page.goto('/');
-  await page
-    .getByRole('link', { name: /Grundlagen/ })
-    .first()
-    .tap();
+  await page.locator('a[href^="/kurs/"]', { hasText: 'Grundlagen' }).tap();
   await expect(bar(page).getByRole('navigation', { name: 'breadcrumb' })).toContainText(
     'Grundlagen',
   );
@@ -30,10 +27,7 @@ test('Kursseite: Breadcrumb in der Leiste, Hauptaktion im Akzent', async ({ page
 
 test('Videoseite: Breadcrumb in der Leiste', async ({ page }) => {
   await page.goto('/');
-  await page
-    .getByRole('link', { name: /Grundlagen/ })
-    .first()
-    .tap();
+  await page.locator('a[href^="/kurs/"]', { hasText: 'Grundlagen' }).tap();
   await page.locator('[data-slot="video-row"][href^="/video/"]').first().tap();
   await expect(bar(page).getByRole('navigation', { name: 'breadcrumb' })).toContainText(
     'Begrüßung',

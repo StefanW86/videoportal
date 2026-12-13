@@ -13,10 +13,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
 
-function Brand() {
+export function Brand({ className }: { className?: string }) {
   return (
-    <span className="flex items-center gap-2.5">
+    <span className={cn('flex items-center gap-2.5', className)}>
       <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-primary text-white">
         <Play className="size-4 fill-current" />
       </span>
